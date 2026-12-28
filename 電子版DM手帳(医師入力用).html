@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>糖尿病連携手帳 - 入力画面（完全ローカル版）</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --accent-color: #0f766e;
+      --border-color: #e5e7eb;
+      --error-color: #dc2626;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1020px;
+      width: 100%;
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+      box-sizing: border-box;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    h1 { font-size: 1.45rem; margin: 0; color: #1e293b; }
+
+    .help-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: #f0fdfa;
+      color: var(--accent-color);
+      border: 1px solid #99f6e4;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .help-btn:hover { background: #ccfbf1; }
+
+    .notice {
+      font-size: 0.85rem;
+      color: #059669;
+      background-color: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .error-banner {
+      display: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #991b1b;
+      background-color: #fef2f2;
+      border: 1px solid #fca5a5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .error-banner.active { display: block; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 820px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .form-section {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fcfdfd;
+    }
+    .form-section.has-error {
+      border-color: var(--error-color);
+      background: #fff5f5;
+    }
+    .form-section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-color);
+      margin: 0 0 10px 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .field-error {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--error-color);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .field-error.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.8rem; font-weight: 600; color: #475569; }
+
+    input[type="date"], input[type="text"], input[type="number"], select, textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+      width: 100%;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-color); }
+
+    .date-row { display: flex; align-items: center; gap: 10px; }
+    .date-row input[type="date"] { flex: 1; }
+
+    .hospital-badge {
+      font-size: 0.85rem;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 6px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .hospital-badge.empty { color: #94a3b8; background: #f1f5f9; font-weight: normal; }
+
+    .bp-row { display: flex; align-items: center; gap: 6px; }
+    .bp-row span { color: #64748b; font-weight: bold; }
+
+    .bg-timing-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .bg-radio-row { display: flex; gap: 6px; }
+    .bg-radio-row label {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 7px 6px; border: 2px solid var(--border-color); border-radius: 6px;
+      font-size: 0.84rem; font-weight: 600; color: #334155; cursor: pointer; background: #fff; user-select: none;
+    }
+    .bg-radio-row input { display: none; }
+    .bg-radio-row label:has(input:checked) { border-color: var(--accent-color); background: #ccfbf1; color: #0f766e; }
+    .postprandial-row { display: none; align-items: center; gap: 6px; font-size: 0.84rem; color: #334155; }
+    .postprandial-row.active { display: flex; }
+    .postprandial-row input { width: 90px; }
+
+    .radio-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .radio-grid.protein { grid-template-columns: repeat(6, 1fr); }
+    @media (max-width: 520px) {
+      .radio-grid { grid-template-columns: 1fr 1fr; }
+      .radio-grid.protein { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .radio-grid label {
+      display: flex; align-items: center; justify-content: center;
+      padding: 8px 6px; border: 2px solid var(--border-color); border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600; color: #334155; cursor: pointer;
+      text-align: center; user-select: none; background: #fff;
+    }
+    .radio-grid input { display: none; }
+    .radio-grid label:has(input:checked) { border-color: var(--accent-color); background-color: #ccfbf1; color: #0f766e; }
+
+    .stage-0:has(input:checked) { border-color: #16a34a !important; background-color: #dcfce7 !important; color: #166534 !important; }
+    .stage-1:has(input:checked) { border-color: #ca8a04 !important; background-color: #fef9c3 !important; color: #854d0e !important; }
+    .stage-2:has(input:checked) { border-color: #ea580c !important; background-color: #ffedd5 !important; color: #9a3412 !important; }
+    .stage-3:has(input:checked) { border-color: #dc2626 !important; background-color: #fee2e2 !important; color: #991b1b !important; }
+
+    .preset-toolbar { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; gap: 8px; }
+    .preset-label { font-size: 0.8rem; color: #64748b; }
+    .preset-toggle { font-size: 0.75rem; color: #0f766e; background: none; border: none; cursor: pointer; text-decoration: underline; padding: 0; }
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .preset-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px;
+      background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px;
+      font-size: 0.8rem; color: #334155; cursor: pointer; white-space: nowrap;
+    }
+    .preset-chip:hover { background: #e2e8f0; }
+    .preset-chip .chip-action { display: none; font-size: 0.75rem; color: #94a3b8; background: none; border: none; cursor: pointer; padding: 0 2px; }
+    .preset-chip .chip-action:hover { color: #dc2626; }
+    .editing .preset-chip { background: #fffbeb; border-color: #fde68a; }
+    .editing .preset-chip .chip-action { display: inline; }
+
+    .preset-edit-panel { display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; gap: 8px; flex-direction: column; }
+    .preset-edit-panel.active { display: flex; }
+    .preset-edit-row { display: flex; gap: 6px; }
+    .preset-edit-row input { flex: 1; }
+    .preset-edit-hint { font-size: 0.75rem; color: #64748b; margin: 0; }
+
+    .btn-small { padding: 6px 14px; border: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-small.primary { background-color: var(--accent-color); color: white; }
+
+    .qr-card {
+      border: 1px solid #93c5fd; border-radius: 10px; padding: 18px;
+      display: flex; flex-direction: column; align-items: center; background: #eff6ff;
+      position: sticky; top: 16px;
+    }
+    .qr-card h2 { font-size: 1.05rem; margin: 0 0 12px 0; color: #1e40af; }
+    .qr-code-box {
+      background: #ffffff; padding: 16px; border: 1px solid var(--border-color); border-radius: 8px;
+      min-width: 300px; min-height: 300px; display: flex; align-items: center; justify-content: center;
+      cursor: zoom-in; box-sizing: border-box;
+    }
+    .qr-code-box.disabled { cursor: not-allowed; opacity: 0.45; }
+    .qr-code-box canvas { max-width: 100%; height: auto; display: block; }
+
+    .summary-box {
+      width: 100%; background: #ffffff; border: 1px solid var(--border-color); border-radius: 8px;
+      padding: 12px; margin-top: 14px; font-size: 0.84rem; line-height: 1.55;
+      box-sizing: border-box; white-space: pre-wrap; word-break: break-word;
+    }
+
+    .btn { width: 100%; padding: 10px 12px; border: none; border-radius: 6px; font-size: 0.92rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    .btn:hover:not(:disabled) { opacity: 0.9; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background-color: var(--accent-color); color: #ffffff; }
+    .btn-secondary { background-color: #ffffff; color: var(--accent-color); border: 1px solid var(--accent-color); }
+    .btn-muted { background-color: #e2e8f0; color: #334155; }
+
+    .io-section { margin-top: 16px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .io-section h3 { font-size: 0.92rem; margin: 0 0 8px 0; color: #334155; }
+    .io-buttons { display: flex; gap: 8px; }
+    .io-buttons .btn { margin-top: 0; font-size: 0.85rem; }
+    .io-buttons label.btn { display: inline-block; text-align: center; box-sizing: border-box; }
+    .setting-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+    .setting-row input { flex: 1; }
+
+    .payload-info { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-top: 8px; font-size: 0.75rem; color: #64748b; box-sizing: border-box; text-align: center; }
+    .status-msg { font-size: 0.8rem; color: #0f766e; min-height: 1.2em; margin-top: 6px; }
+    .hint { font-size: 0.72rem; color: #64748b; margin-top: 8px; word-break: break-all; width: 100%; }
+
+    .qr-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; align-items: center; justify-content: center; flex-direction: column; cursor: zoom-out; }
+    .qr-modal.active { display: flex; }
+    .qr-modal-content { background: white; padding: 24px; border-radius: 12px; text-align: center; max-width: 90vw; }
+    .qr-modal-content canvas { max-width: 70vh; max-height: 70vh; width: auto; height: auto; }
+    .qr-modal-hint { color: white; margin-top: 12px; font-size: 0.9rem; }
+
+    .help-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 3000; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+    .help-modal.active { display: flex; }
+    .help-modal-content { background: #ffffff; border-radius: 12px; max-width: 620px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+    .help-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border-color); background: #f8fafc; }
+    .help-modal-header h2 { margin: 0; font-size: 1.1rem; }
+    .help-close-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #64748b; }
+    .help-modal-body { padding: 18px 20px; overflow-y: auto; font-size: 0.9rem; line-height: 1.6; color: #334155; }
+    .help-offline-banner { background: #ecfdf5; border: 2px solid #10b981; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; color: #065f46; }
+    .help-modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-color); background: #f8fafc; text-align: right; }
+    .help-modal-footer .btn { width: auto; margin-top: 0; padding: 8px 24px; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; padding: 0; }
+      .header-row, .notice, .error-banner, .input-panel, .no-print, .help-modal { display: none !important; }
+      .main-grid { display: block; }
+      .qr-card { background: #fff; border: 1px solid #000; max-width: 420px; margin: 20px auto; position: static; }
+      .qr-code-box { min-width: 340px; min-height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-row">
+    <h1>糖尿病連携手帳（電子版） - 入力画面</h1>
+    <button type="button" class="help-btn no-print" onclick="openHelpModal()">？ ヘルプ</button>
+  </div>
+  <div class="notice">
+    🔒 このアプリはローカル（オフライン）のJavaScriptのみで動作しています。入力内容が外部サーバーへ送信されることはありません。
+  </div>
+  <div id="error-banner" class="error-banner">
+    ⚠️ エラー：糖尿病網膜症ステージが未選択です。選択するとQRコードが生成されます。
+  </div>
+
+  <div class="main-grid">
+    <div class="input-panel">
+
+      <!-- 1. 検査日・施設・バイタル -->
+      <div class="form-section">
+        <div class="form-section-title">1. 検査日・施設・基本情報</div>
+        <div class="field" style="margin-bottom: 10px;">
+          <label for="exam-date">検査日</label>
+          <div class="date-row">
+            <input type="date" id="exam-date">
+            <span id="hospital-display" class="hospital-badge empty">施設未設定</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="weight">体重 (kg)</label>
+            <input type="number" id="weight" step="0.1" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>血圧 (mmHg) 最高 / 最低</label>
+            <div class="bp-row">
+              <input type="number" id="bp-sys" inputmode="numeric">
+              <span>/</span>
+              <input type="number" id="bp-dia" inputmode="numeric">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 血糖・HbA1c -->
+      <div class="form-section">
+        <div class="form-section-title">2. 血糖コントロール</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>血糖測定タイミング・値 (mg/dL)</label>
+            <div class="bg-timing-wrap">
+              <div class="bg-radio-row">
+                <label><input type="radio" name="bg-timing" value="fasting" checked><span>空腹時</span></label>
+                <label><input type="radio" name="bg-timing" value="postprandial"><span>食後</span></label>
+              </div>
+              <div id="postprandial-row" class="postprandial-row">
+                <span>食後</span>
+                <input type="number" id="bg-minutes" min="1" max="600" inputmode="numeric">
+                <span>分</span>
+              </div>
+              <input type="number" id="bg-val" inputmode="numeric">
+            </div>
+          </div>
+          <div class="field">
+            <label for="hba1c">HbA1c (%)</label>
+            <input type="number" id="hba1c" step="0.1" inputmode="decimal" value="6.0">
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 肝機能・脂質 -->
+      <div class="form-section">
+        <div class="form-section-title">3. 肝機能・脂質</div>
+        <div class="grid-3" style="margin-bottom: 10px;">
+          <div class="field"><label for="ast">AST (U/L)</label><input type="number" id="ast" inputmode="numeric"></div>
+          <div class="field"><label for="alt">ALT (U/L)</label><input type="number" id="alt" inputmode="numeric"></div>
+          <div class="field"><label for="ggtp">γ-GTP (U/L)</label><input type="number" id="ggtp" inputmode="numeric"></div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label for="ldl">LDL (mg/dL)</label><input type="number" id="ldl" inputmode="numeric"></div>
+          <div class="field"><label for="hdl">HDL (mg/dL)</label><input type="number" id="hdl" inputmode="numeric"></div>
+          <div class="field"><label for="tg">中性脂肪 (mg/dL)</label><input type="number" id="tg" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <!-- 4. 腎機能・尿検査 -->
+      <div class="form-section">
+        <div class="form-section-title">4. 腎機能・尿検査</div>
+        <div class="grid-3" style="margin-bottom: 10px;">
+          <div class="field"><label for="egfr">eGFR</label><input type="number" id="egfr" step="0.1" inputmode="decimal"></div>
+          <div class="field"><label for="cr">クレアチニン (mg/dL)</label><input type="number" id="cr" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="ualb">尿アルブミン指数 (mg/gCr)</label><input type="number" id="ualb" step="0.1" inputmode="decimal"></div>
+        </div>
+        <div class="field">
+          <label>尿蛋白</label>
+          <div class="radio-grid protein">
+            <label><input type="radio" name="uprot" value="" checked><span>未入力</span></label>
+            <label><input type="radio" name="uprot" value="-"><span>-</span></label>
+            <label><input type="radio" name="uprot" value="±"><span>±</span></label>
+            <label><input type="radio" name="uprot" value="1+"><span>1+</span></label>
+            <label><input type="radio" name="uprot" value="2+"><span>2+</span></label>
+            <label><input type="radio" name="uprot" value="3+"><span>3+</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 糖尿病網膜症ステージ（必須・初期値なし） -->
+      <div id="stage-section" class="form-section">
+        <div class="form-section-title">5. 糖尿病網膜症ステージ（必須）</div>
+        <div class="radio-grid">
+          <label class="stage-0"><input type="radio" name="stage" value="0"><span>異常なし</span></label>
+          <label class="stage-1"><input type="radio" name="stage" value="1"><span>単純型</span></label>
+          <label class="stage-2"><input type="radio" name="stage" value="2"><span>前増殖型</span></label>
+          <label class="stage-3"><input type="radio" name="stage" value="3"><span>増殖型</span></label>
+        </div>
+        <div id="stage-error" class="field-error">糖尿病網膜症ステージを選択してください。</div>
+      </div>
+
+      <!-- 6. 治療・指導のポイント -->
+      <div class="form-section">
+        <div class="form-section-title">6. 治療・指導のポイント（自由記入欄）</div>
+        <textarea id="note" rows="4"></textarea>
+
+        <div class="preset-toolbar">
+          <span class="preset-label">定型文を挿入：</span>
+          <button type="button" class="preset-toggle" id="preset-edit-toggle" onclick="toggleEditMode()">定型文を編集</button>
+        </div>
+        <div class="preset-chips" id="preset-container"></div>
+        <div class="preset-edit-panel" id="preset-edit-panel">
+          <div class="preset-edit-row">
+            <input type="text" id="new-preset-text">
+            <button type="button" class="btn-small primary" onclick="addCustomPreset()">追加</button>
+          </div>
+          <p class="preset-edit-hint">
+            各定型文の × で削除。
+            <button type="button" style="background:none;border:none;color:#0f766e;text-decoration:underline;cursor:pointer;padding:0;font-size:0.75rem;" onclick="resetPresets()">定型文を初期化</button>
+          </p>
+        </div>
+      </div>
+
+      <div class="io-section no-print">
+        <h3>設定（施設名・病院名）</h3>
+        <div class="setting-row">
+          <input type="text" id="hospital-name">
+          <button type="button" class="btn-small primary" onclick="saveHospital()">保存</button>
+        </div>
+      </div>
+
+      <div class="io-section no-print">
+        <h3>データ入出力（JSON）</h3>
+        <div class="io-buttons">
+          <button type="button" class="btn btn-primary" onclick="exportJson()">JSONで保存</button>
+          <label class="btn btn-secondary">
+            JSONを読込
+            <input type="file" accept=".json" style="display: none;" onchange="importJson(event)">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="qr-card">
+      <h2>患者提示用 QRコード</h2>
+      <div id="qr-output" class="qr-code-box" onclick="openQrModal()" title="クリックで拡大"></div>
+      <div id="qr-modal" class="qr-modal" onclick="closeQrModal()">
+        <div class="qr-modal-content" onclick="event.stopPropagation()">
+          <div id="qr-modal-output"></div>
+        </div>
+        <div class="qr-modal-hint">画面のどこかをタップして閉じる</div>
+      </div>
+      <div id="summary-box" class="summary-box"></div>
+
+      <button type="button" id="btn-print" class="btn btn-primary no-print" onclick="handlePrint()">QRコードを印刷</button>
+      <button type="button" id="btn-copy" class="btn btn-secondary no-print" onclick="copyPayload()">データをコピー</button>
+      <button type="button" class="btn btn-muted no-print" onclick="resetForm()">次患者用にリセット</button>
+
+      <div id="payload-info" class="payload-info no-print"></div>
+      <div id="status-msg" class="status-msg no-print"></div>
+      <div id="raw-payload" class="hint no-print"></div>
+    </div>
+  </div>
+</div>
+
+<div id="help-modal" class="help-modal no-print" onclick="closeHelpModal()">
+  <div class="help-modal-content" onclick="event.stopPropagation()">
+    <div class="help-modal-header">
+      <h2>ヘルプ・使い方</h2>
+      <button type="button" class="help-close-btn" onclick="closeHelpModal()">&times;</button>
+    </div>
+    <div class="help-modal-body">
+      <div class="help-offline-banner">
+        <strong>インターネット接続は不要です</strong>
+        <p style="margin:4px 0 0 0;font-size:0.86rem;">外部サーバーへの通信は行いません。</p>
+      </div>
+      <p>糖尿病網膜症ステージは必須項目です。未選択のままではエラー表示となりQRコードを生成できません。</p>
+    </div>
+    <div class="help-modal-footer">
+      <button type="button" class="btn btn-primary" onclick="closeHelpModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var qrcode = function() {
+  var QRMath = {
+    glog: function(n) { if (n < 1) throw new Error("glog(" + n + ")"); return QRMath.LOG_TABLE[n]; },
+    gexp: function(n) { while (n < 0) n += 255; while (n >= 256) n -= 255; return QRMath.EXP_TABLE[n]; },
+    EXP_TABLE: new Array(256), LOG_TABLE: new Array(256)
+  };
+  for (var i = 0; i < 8; i++) QRMath.EXP_TABLE[i] = 1 << i;
+  for (var i = 8; i < 256; i++) QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i-4] ^ QRMath.EXP_TABLE[i-5] ^ QRMath.EXP_TABLE[i-6] ^ QRMath.EXP_TABLE[i-8];
+  for (var i = 0; i < 255; i++) QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
+  function QRPolynomial(num, shift) {
+    var offset = 0; while (offset < num.length && num[offset] == 0) offset++;
+    this.num = new Array(num.length - offset + shift);
+    for (var i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+  }
+  QRPolynomial.prototype = {
+    get: function(i) { return this.num[i]; },
+    getLength: function() { return this.num.length; },
+    multiply: function(e) {
+      var num = new Array(this.getLength() + e.getLength() - 1);
+      for (var i = 0; i < this.getLength(); i++) for (var j = 0; j < e.getLength(); j++) num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+      return new QRPolynomial(num, 0);
+    },
+    mod: function(e) {
+      if (this.getLength() - e.getLength() < 0) return this;
+      var ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+      var num = new Array(this.getLength()); for (var i = 0; i < this.getLength(); i++) num[i] = this.get(i);
+      for (var i = 0; i < e.getLength(); i++) num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + ratio);
+      return new QRPolynomial(num, 0).mod(e);
+    }
+  };
+  function getErrorCorrectPolynomial(len) { var a = new QRPolynomial([1], 0); for (var i = 0; i < len; i++) a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0)); return a; }
+  function QRBitBuffer() { this.buffer = []; this.length = 0; }
+  QRBitBuffer.prototype = {
+    put: function(num, length) { for (var i = 0; i < length; i++) this.putBit(((num >>> (length - i - 1)) & 1) == 1); },
+    putBit: function(bit) { var idx = Math.floor(this.length / 8); if (this.buffer.length <= idx) this.buffer.push(0); if (bit) this.buffer[idx] |= (0x80 >>> (this.length % 8)); this.length++; }
+  };
+  var RS_BLOCKS_L = {
+    1:[[1,26,19]], 2:[[1,44,34]], 3:[[1,70,55]], 4:[[1,100,80]], 5:[[1,134,108]],
+    6:[[2,86,68]], 7:[[2,98,78]], 8:[[2,121,97]], 9:[[2,146,116]], 10:[[2,86,68],[2,87,69]],
+    11:[[4,101,81]], 12:[[2,116,92],[2,117,93]], 13:[[4,133,107]], 14:[[3,145,115],[1,146,116]],
+    15:[[5,109,87],[1,110,88]], 16:[[5,122,98],[1,123,99]], 17:[[1,135,107],[5,136,108]],
+    18:[[5,150,120],[1,151,121]], 19:[[3,141,113],[4,142,114]], 20:[[3,135,107],[5,136,108]]
+  };
+  function getRSBlocks(t) { var table = RS_BLOCKS_L[t]; if (!table) throw new Error("上限超過"); var list = []; for (var i = 0; i < table.length; i++) for (var j = 0; j < table[i][0]; j++) list.push({ totalCount: table[i][1], dataCount: table[i][2] }); return list; }
+  var PATTERN_POSITION_TABLE = [ [], [6,18], [6,22], [6,26], [6,30], [6,34], [6,22,38], [6,24,42], [6,26,46], [6,28,50], [6,30,54], [6,32,58], [6,34,62], [6,26,46,66], [6,26,48,70], [6,26,50,74], [6,30,54,78], [6,30,56,82], [6,30,58,86], [6,34,62,90] ];
+  function getBCHDigit(d) { var n = 0; while (d != 0) { n++; d >>>= 1; } return n; }
+  function getBCHTypeInfo(data) { var d = data << 10; while (getBCHDigit(d) - getBCHDigit(1335) >= 0) d ^= (1335 << (getBCHDigit(d) - getBCHDigit(1335))); return ((data << 10) | d) ^ 21522; }
+  function getBCHTypeNumber(data) { var d = data << 12; while (getBCHDigit(d) - getBCHDigit(7973) >= 0) d ^= (7973 << (getBCHDigit(d) - getBCHDigit(7973))); return (data << 12) | d; }
+  function stringToUtf8Bytes(s) {
+    var bytes = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else if (c < 0xd800 || c >= 0xe000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      else { i++; c = 0x10000 + (((c & 0x3ff) << 10) | (s.charCodeAt(i) & 0x3ff)); bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+    }
+    return bytes;
+  }
+  return function(typeNumber) {
+    var _bytes = [], _modules = null, _moduleCount = 0, _type = typeNumber || 0;
+    function createData(t, bytes) {
+      var rsBlocks = getRSBlocks(t), buffer = new QRBitBuffer();
+      buffer.put(4, 4); buffer.put(bytes.length, t < 10 ? 8 : 16);
+      for (var i = 0; i < bytes.length; i++) buffer.put(bytes[i], 8);
+      var total = 0; for (var i = 0; i < rsBlocks.length; i++) total += rsBlocks[i].dataCount;
+      if (buffer.length > total * 8) return null;
+      if (buffer.length + 4 <= total * 8) buffer.put(0, 4);
+      while (buffer.length % 8 != 0) buffer.putBit(false);
+      while (buffer.length < total * 8) { buffer.put(0xEC, 8); if (buffer.length >= total * 8) break; buffer.put(0x11, 8); }
+      var offset = 0, maxDc = 0, maxEc = 0, dcdata = [], ecdata = [];
+      for (var r = 0; r < rsBlocks.length; r++) {
+        var dc = rsBlocks[r].dataCount, ec = rsBlocks[r].totalCount - dc;
+        maxDc = Math.max(maxDc, dc); maxEc = Math.max(maxEc, ec);
+        dcdata[r] = new Array(dc); for (var i = 0; i < dc; i++) dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+        offset += dc;
+        var rsPoly = getErrorCorrectPolynomial(ec);
+        var modPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1).mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i++) { var idx = i + modPoly.getLength() - ecdata[r].length; ecdata[r][i] = idx >= 0 ? modPoly.get(idx) : 0; }
+      }
+      var data = [];
+      for (var i = 0; i < maxDc; i++) for (var r = 0; r < rsBlocks.length; r++) if (i < dcdata[r].length) data.push(dcdata[r][i]);
+      for (var i = 0; i < maxEc; i++) for (var r = 0; r < rsBlocks.length; r++) if (i < ecdata[r].length) data.push(ecdata[r][i]);
+      return data;
+    }
+    function setupProbe(row, col) {
+      for (var r = -1; r <= 7; r++) { if (row + r <= -1 || _moduleCount <= row + r) continue;
+        for (var c = -1; c <= 7; c++) { if (col + c <= -1 || _moduleCount <= col + c) continue;
+          _modules[row + r][col + c] = ((0 <= r && r <= 6 && (c == 0 || c == 6)) || (0 <= c && c <= 6 && (r == 0 || r == 6)) || (2 <= r && r <= 4 && 2 <= c && c <= 4));
+        }
+      }
+    }
+    function makeImpl(data, maskPattern) {
+      _moduleCount = _type * 4 + 17;
+      _modules = Array.from({ length: _moduleCount }, () => new Array(_moduleCount).fill(null));
+      setupProbe(0, 0); setupProbe(_moduleCount - 7, 0); setupProbe(0, _moduleCount - 7);
+      var pos = PATTERN_POSITION_TABLE[_type - 1] || [];
+      for (var i = 0; i < pos.length; i++) for (var j = 0; j < pos.length; j++) {
+        var row = pos[i], col = pos[j]; if (_modules[row][col] != null) continue;
+        for (var r = -2; r <= 2; r++) for (var c = -2; c <= 2; c++) _modules[row + r][col + c] = (r == -2 || r == 2 || c == -2 || c == 2 || (r == 0 && c == 0));
+      }
+      for (var r = 8; r < _moduleCount - 8; r++) if (_modules[r][6] == null) _modules[r][6] = (r % 2 == 0);
+      for (var c = 8; c < _moduleCount - 8; c++) if (_modules[6][c] == null) _modules[6][c] = (c % 2 == 0);
+      var bits = getBCHTypeInfo((1 << 3) | maskPattern);
+      for (var i = 0; i < 15; i++) {
+        var mod = ((bits >> i) & 1) == 1;
+        if (i < 6) _modules[i][8] = mod; else if (i < 8) _modules[i + 1][8] = mod; else _modules[_moduleCount - 15 + i][8] = mod;
+        if (i < 8) _modules[8][_moduleCount - i - 1] = mod; else if (i < 9) _modules[8][15 - i] = mod; else _modules[8][15 - i - 1] = mod;
+      }
+      _modules[_moduleCount - 8][8] = true;
+      if (_type >= 7) {
+        var vbits = getBCHTypeNumber(_type);
+        for (var i = 0; i < 18; i++) { var mod = ((vbits >> i) & 1) == 1; _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 11] = mod; _modules[i % 3 + _moduleCount - 11][Math.floor(i / 3)] = mod; }
+      }
+      var inc = -1, row = _moduleCount - 1, bitIndex = 7, byteIndex = 0;
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+        if (col == 6) col--;
+        while (true) {
+          for (var c = 0; c < 2; c++) {
+            if (_modules[row][col - c] == null) {
+              var dark = byteIndex < data.length ? (((data[byteIndex] >>> bitIndex) & 1) == 1) : false;
+              if ((row + col - c) % 2 == 0) dark = !dark;
+              _modules[row][col - c] = dark;
+              if (--bitIndex == -1) { byteIndex++; bitIndex = 7; }
+            }
+          }
+          row += inc; if (row < 0 || _moduleCount <= row) { row -= inc; inc = -inc; break; }
+        }
+      }
+    }
+    return {
+      addData: function(text) { _bytes = stringToUtf8Bytes(text); },
+      make: function() {
+        var data = null;
+        for (var t = 1; t <= 20; t++) { data = createData(t, _bytes); if (data) { _type = t; break; } }
+        if (!data) throw new Error("上限超過");
+        makeImpl(data, 0);
+      },
+      getModuleCount: function() { return _moduleCount; },
+      isDark: function(r, c) { return _modules[r][c]; }
+    };
+  };
+}();
+</script>
+
+<script>
+  const PREFIX = "DMNOTE";
+  const STAGE_LABELS = { 0: "異常なし", 1: "単純型", 2: "前増殖型", 3: "増殖型" };
+  const DEFAULT_PRESETS = ["現行処方継続。", "体重管理を継続。", "減塩・血圧管理を継続。", "低血糖症状に注意。", "眼科定期受診を継続。", "次回血液検査予定。"];
+  const PRESET_STORAGE_KEY = "dmnote_input_presets_v1";
+  const HOSPITAL_STORAGE_KEY = "dmnote_hospital_name_v1";
+
+  let currentPayload = "";
+  let isEditMode = false;
+
+  function getTodayISO() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  }
+  function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+  function setStatus(msg) { const el = document.getElementById("status-msg"); el.textContent = msg; clearTimeout(setStatus._t); setStatus._t = setTimeout(() => { el.textContent = ""; }, 2500); }
+  function sanitizeField(str) {
+    return String(str || "").replace(/\|/g, "｜").replace(/\r\n|\r|\n/g, "\n").trim().split("\n").map(l => l.replace(/\\/g, "\\\\")).join("\\n");
+  }
+
+  function openHelpModal() { document.getElementById("help-modal").classList.add("active"); }
+  function closeHelpModal() { document.getElementById("help-modal").classList.remove("active"); }
+
+  function loadHospital() { try { return localStorage.getItem(HOSPITAL_STORAGE_KEY) || ""; } catch { return ""; } }
+  function saveHospital() {
+    const name = document.getElementById("hospital-name").value.trim();
+    localStorage.setItem(HOSPITAL_STORAGE_KEY, name);
+    updateHospitalDisplay(); updateQRCode();
+    setStatus(name ? "施設名を保存しました" : "施設名をクリアしました");
+  }
+  function updateHospitalDisplay() {
+    const name = loadHospital();
+    const display = document.getElementById("hospital-display");
+    document.getElementById("hospital-name").value = name;
+    display.textContent = name || "施設未設定";
+    display.classList.toggle("empty", !name);
+  }
+
+  function loadPresets() { try { const s = localStorage.getItem(PRESET_STORAGE_KEY); if (s) return JSON.parse(s); } catch {} return [...DEFAULT_PRESETS]; }
+  function savePresets(p) { localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(p)); }
+  function toggleEditMode() {
+    isEditMode = !isEditMode;
+    document.getElementById("preset-edit-toggle").textContent = isEditMode ? "編集を終了" : "定型文を編集";
+    document.getElementById("preset-edit-panel").classList.toggle("active", isEditMode);
+    document.getElementById("preset-container").classList.toggle("editing", isEditMode);
+    renderPresets();
+  }
+  function renderPresets() {
+    const presets = loadPresets();
+    document.getElementById("preset-container").innerHTML = presets.map((t, i) =>
+      isEditMode
+        ? `<span class="preset-chip"><span data-action="insert" data-index="${i}">${escapeHtml(t)}</span><button type="button" class="chip-action" data-action="remove" data-index="${i}">×</button></span>`
+        : `<button type="button" class="preset-chip" data-action="insert" data-index="${i}">${escapeHtml(t)}</button>`
+    ).join("");
+  }
+  function addCustomPreset() {
+    const input = document.getElementById("new-preset-text");
+    const t = input.value.trim(); if (!t) return;
+    const p = loadPresets(); p.push(t); savePresets(p); input.value = ""; renderPresets(); setStatus("定型文を追加しました");
+  }
+  function resetPresets() {
+    if (!confirm("定型文を初期状態に戻しますか？")) return;
+    savePresets([...DEFAULT_PRESETS]); renderPresets();
+  }
+
+  function syncBgTimingUI() {
+    const timing = document.querySelector('input[name="bg-timing"]:checked').value;
+    document.getElementById("postprandial-row").classList.toggle("active", timing === "postprandial");
+  }
+  function getBgTypeLabel() {
+    const timing = document.querySelector('input[name="bg-timing"]:checked').value;
+    if (timing === "fasting") return "空腹時";
+    const mins = document.getElementById("bg-minutes").value.trim();
+    return mins ? `食後${mins}分` : "食後";
+  }
+
+  function getSelectedStage() {
+    const checked = document.querySelector('input[name="stage"]:checked');
+    return checked ? Number(checked.value) : null;
+  }
+
+  function validateStage(showError = true) {
+    const s = getSelectedStage();
+    const valid = s !== null && !Number.isNaN(s);
+    if (showError) {
+      document.getElementById("error-banner").classList.toggle("active", !valid);
+      document.getElementById("stage-section").classList.toggle("has-error", !valid);
+      document.getElementById("stage-error").classList.toggle("active", !valid);
+    }
+    document.getElementById("btn-print").disabled = !valid;
+    document.getElementById("btn-copy").disabled = !valid;
+    document.getElementById("qr-output").classList.toggle("disabled", !valid);
+    return valid;
+  }
+
+  function collectFormData() {
+    const bpSys = document.getElementById("bp-sys").value.trim();
+    const bpDia = document.getElementById("bp-dia").value.trim();
+    const timing = document.querySelector('input[name="bg-timing"]:checked').value;
+    const mins = document.getElementById("bg-minutes").value.trim();
+    return {
+      d: document.getElementById("exam-date").value || getTodayISO(),
+      h: loadHospital(),
+      w: document.getElementById("weight").value.trim(),
+      bp: (bpSys || bpDia) ? `${bpSys}/${bpDia}` : "",
+      bgTiming: timing, bgMinutes: mins, bgt: getBgTypeLabel(),
+      bg: document.getElementById("bg-val").value.trim(),
+      a1c: document.getElementById("hba1c").value.trim(),
+      ast: document.getElementById("ast").value.trim(),
+      alt: document.getElementById("alt").value.trim(),
+      ggtp: document.getElementById("ggtp").value.trim(),
+      ldl: document.getElementById("ldl").value.trim(),
+      hdl: document.getElementById("hdl").value.trim(),
+      tg: document.getElementById("tg").value.trim(),
+      egfr: document.getElementById("egfr").value.trim(),
+      cr: document.getElementById("cr").value.trim(),
+      ualb: document.getElementById("ualb").value.trim(),
+      up: document.querySelector('input[name="uprot"]:checked').value,
+      s: getSelectedStage(),
+      n: document.getElementById("note").value.trim()
+    };
+  }
+
+  function buildPayload(data) {
+    const shortDate = data.d.replace(/-/g, "").slice(2);
+    return [
+      PREFIX, "1", shortDate, sanitizeField(data.h),
+      data.w, data.bp, sanitizeField(data.bgt), data.bg, data.a1c,
+      data.ast, data.alt, data.ggtp, data.ldl, data.hdl, data.tg,
+      data.egfr, data.cr, data.ualb, data.up, String(data.s), sanitizeField(data.n)
+    ].join("|");
+  }
+
+  function renderQR(container, text, size) {
+    container.innerHTML = "";
+    try {
+      const qr = qrcode(0); qr.addData(text); qr.make();
+      const count = qr.getModuleCount();
+      const canvas = document.createElement("canvas");
+      const scale = Math.max(2, Math.floor(size / (count + 8)));
+      const margin = 4 * scale;
+      canvas.width = count * scale + margin * 2; canvas.height = count * scale + margin * 2;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#000000";
+      for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) if (qr.isDark(r, c)) ctx.fillRect(margin + c * scale, margin + r * scale, scale, scale);
+      canvas.style.width = "100%"; canvas.style.maxWidth = size + "px"; canvas.style.height = "auto";
+      container.appendChild(canvas);
+      return true;
+    } catch {
+      container.innerHTML = `<div style="color:#dc2626;font-size:0.85rem;text-align:center;padding:10px;"><strong>QR生成エラー</strong><br>文字数が多すぎます。</div>`;
+      return false;
+    }
+  }
+
+  function updateQRCode(showStageError = false) {
+    syncBgTimingUI();
+    const data = collectFormData();
+    const valid = validateStage(showStageError);
+
+    const lines = [`検査日：${data.d}${data.h ? " ｜ " + data.h : ""}`];
+    if (data.w || data.bp) lines.push(`体重：${data.w || "-"} kg ／ 血圧：${data.bp || "-"} mmHg`);
+    if (data.bg || data.a1c) lines.push(`血糖(${data.bgt})：${data.bg || "-"} ／ HbA1c：${data.a1c || "-"}%`);
+    if (data.ast || data.alt || data.ggtp) lines.push(`肝機能：AST ${data.ast || "-"} / ALT ${data.alt || "-"} / γ-GTP ${data.ggtp || "-"}`);
+    if (data.ldl || data.hdl || data.tg) lines.push(`脂質：LDL ${data.ldl || "-"} / HDL ${data.hdl || "-"} / TG ${data.tg || "-"}`);
+    if (data.egfr || data.cr || data.ualb || data.up) lines.push(`腎：eGFR ${data.egfr || "-"} / Cr ${data.cr || "-"} / uAlb ${data.ualb || "-"} / 尿蛋白 ${data.up || "-"}`);
+    lines.push(`網膜症：${valid ? STAGE_LABELS[data.s] : "未選択（必須）"}`);
+    if (data.n) lines.push(`ポイント：${data.n}`);
+    document.getElementById("summary-box").textContent = lines.join("\n");
+
+    const qrEl = document.getElementById("qr-output");
+    if (!valid) {
+      currentPayload = "";
+      qrEl.innerHTML = `<div style="color:#dc2626;font-size:0.9rem;font-weight:bold;text-align:center;padding:16px;">網膜症ステージを<br>選択してください</div>`;
+      document.getElementById("payload-info").textContent = "未入力エラーのためQR未生成";
+      document.getElementById("raw-payload").textContent = "";
+      return;
+    }
+
+    currentPayload = buildPayload(data);
+    const ok = renderQR(qrEl, currentPayload, 280);
+    const byteLen = new Blob([currentPayload]).size;
+    document.getElementById("payload-info").textContent = `データ長: ${currentPayload.length}文字 / ${byteLen}バイト`;
+    document.getElementById("raw-payload").textContent = (ok ? "" : "[生成失敗] ") + currentPayload;
+  }
+
+  function handlePrint() {
+    if (!validateStage(true)) return;
+    window.print();
+  }
+  function openQrModal() {
+    if (!validateStage(true) || !currentPayload) return;
+    if (renderQR(document.getElementById("qr-modal-output"), currentPayload, 480)) document.getElementById("qr-modal").classList.add("active");
+  }
+  function closeQrModal() { document.getElementById("qr-modal").classList.remove("active"); }
+  function copyPayload() {
+    if (!validateStage(true) || !currentPayload) return;
+    if (navigator.clipboard) navigator.clipboard.writeText(currentPayload).then(() => setStatus("コピーしました"));
+  }
+
+  function resetForm() {
+    document.getElementById("exam-date").value = get
