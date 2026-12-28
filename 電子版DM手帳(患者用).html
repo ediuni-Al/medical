@@ -91,7 +91,18 @@
     .help-modal { background: white; width: 100%; max-width: 500px; border-radius: 16px; overflow: hidden; margin: 12px 0 32px 0; }
     .help-modal-header { background: var(--primary); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
     .help-close-x { background: none; border: none; color: white; font-size: 1.4rem; cursor: pointer; }
-    .help-modal-body { padding: 16px; font-size: 0.9rem; line-height: 1.6; color: #334155; }
+      .help-modal-body { padding: 16px; font-size: 0.95rem; line-height: 1.7; color: #334155; }
+      .help-intro { margin: 0 0 16px; }
+      .help-section { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+      .help-section h3 { color: #0f766e; font-size: 1rem; margin: 0 0 8px; }
+      .help-section p { margin: 6px 0; }
+      .help-section ol { margin: 6px 0; padding-left: 1.5em; }
+      .help-section li { margin-bottom: 6px; }
+      .help-warning { background: #fffbeb; border-color: #fbbf24; }
+      .help-warning h3 { color: #92400e; }
+      .help-modal-header { position: sticky; top: 0; z-index: 1; }
+      .help-close-x { min-width: 36px; min-height: 36px; }
+      .help-modal-body .btn { margin-top: 8px; margin-bottom: 0; }
   </style>
 </head>
 <body>
@@ -160,11 +171,57 @@
         <span>操作方法ガイド</span>
         <button type="button" class="help-close-x" onclick="closeHelp()">&times;</button>
       </div>
-      <div class="help-modal-body">
-        <p><strong>・過去表示：</strong>提示画面のカードを左右にスワイプするか、「← 過去へ」「最新へ →」で切り替えられます。</p>
-        <p><strong>・日付表記：</strong>令和などの和暦と曜日（例：令和8年12月18日(金)）で表示します。</p>
-        <p><strong>・グラフ目盛り：</strong>左目盛りに体重・eGFR、右目盛りにHbA1cのレンジ目盛りを表示しています。</p>
-        <button type="button" class="btn btn-primary" style="margin-top:8px; margin-bottom:0;" onclick="closeHelp()">閉じる</button>
+        <div class="help-modal-body">
+          <p class="help-intro">この手帳は、医療機関で受け取った検査結果などをスマートフォンに保存し、診察時に見せたり、過去の記録を振り返ったりするためのものです。</p>
+
+          <section class="help-section">
+            <h3>① はじめに：QRコードで記録を追加</h3>
+            <ol>
+              <li>画面下の<strong>「QR読取」</strong>を押します。</li>
+              <li>医療機関で提示されたQRコードをカメラに映します。</li>
+              <li>読み取りが成功すると記録が保存され、<strong>「提示画面」</strong>に表示されます。</li>
+            </ol>
+            <p>カメラが使えない場合は、<strong>「写真からQRコードを読み取る」</strong>でQRコードの画像を選んでください。</p>
+          </section>
+
+          <section class="help-section">
+            <h3>② 提示画面：検査結果を見る</h3>
+            <p>保存した記録を表示する画面です。診察時には、この画面を医療スタッフに見せてください。</p>
+            <p>体重・血圧・血糖・HbA1c・腎機能など、記録されている項目を確認できます。<strong>「糖尿病網膜症ステージ」</strong>は眼の状態を示す項目です。</p>
+            <p>数値やステージの意味、治療の判断については担当の医療スタッフに確認してください。</p>
+          </section>
+
+          <section class="help-section">
+            <h3>③ 過去の記録を見る</h3>
+            <p>提示画面の<strong>「← 過去へ」「最新へ →」</strong>を押すと、表示する記録を切り替えられます。記録のカードを左右に指でスワイプしても切り替えられます。</p>
+            <p>画面下の<strong>「記録一覧」</strong>では、保存した記録を日付順に確認できます。見たい記録を押すと提示画面に表示されます。</p>
+            <p><strong>注意：</strong>「削除」を押して確定すると、その記録は一覧から削除されます。</p>
+          </section>
+
+          <section class="help-section">
+            <h3>④ グラフで変化を確認</h3>
+            <p>記録がたまると、体重・HbA1c・eGFRの変化をグラフで確認できます（同じ項目の数値が2回以上ある場合）。</p>
+            <p><strong>青：</strong>体重　<strong>赤：</strong>HbA1c（血糖管理の目安）　<strong>緑：</strong>eGFR（腎機能の目安）</p>
+            <p>左側の目盛りは体重とeGFR、右側の目盛りはHbA1cに対応しています。数値の変化だけで病状を判断しないでください。</p>
+          </section>
+
+          <section class="help-section">
+            <h3>⑤ データの保存・機種変更</h3>
+            <ol>
+              <li>画面下の<strong>「データ管理」</strong>を開きます。</li>
+              <li><strong>「履歴をファイルに保存（バックアップ）」</strong>を押して、保存ファイルを大切に保管します。</li>
+              <li>機種変更後は新しい端末でこの手帳を開き、<strong>「ファイルから復元」</strong>で保存したファイルを選びます。</li>
+            </ol>
+            <p><strong>復元すると現在の記録が置き換わります。</strong>復元前に必要なデータをバックアップしてください。</p>
+          </section>
+
+          <section class="help-section help-warning">
+            <h3>大切なお知らせ</h3>
+            <p>記録はこの端末のブラウザ内に保存されます。ブラウザのデータ削除や端末の故障などで失われる場合があるため、<strong>定期的にバックアップ</strong>してください。</p>
+            <p>バックアップファイルには健康情報が含まれます。第三者に見られない場所で保管してください。</p>
+            <p>この手帳は記録を確認するためのもので、診断や治療の代わりにはなりません。</p>
+          </section>
+          <button type="button" class="btn btn-primary" onclick="closeHelp()">ガイドを閉じる</button>
       </div>
     </div>
   </div>
