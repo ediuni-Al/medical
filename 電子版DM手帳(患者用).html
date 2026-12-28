@@ -36,19 +36,27 @@
     .card-date { font-weight: bold; font-size: 0.98rem; }
     .card-hospital { font-size: 0.82rem; color: #0f766e; background: #ccfbf1; padding: 3px 10px; border-radius: 999px; font-weight: bold; }
 
+    .tap-hint { font-size: 0.72rem; color: #64748b; text-align: right; margin: -4px 0 8px 0; }
+
     .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .data-grid.three { grid-template-columns: 1fr 1fr 1fr; }
-    .data-cell { background: #f1f5f9; border-radius: 8px; padding: 8px 10px; }
+    .data-cell { background: #f1f5f9; border-radius: 8px; padding: 8px 10px; transition: background 0.15s ease; }
+    .data-cell.clickable { cursor: pointer; border: 1px solid #e2e8f0; }
+    .data-cell.clickable:active { background: #e2e8f0; }
     .data-cell.full { grid-column: 1 / -1; }
-    .data-label { font-size: 0.72rem; color: #64748b; }
+    .data-label { font-size: 0.72rem; color: #64748b; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .data-label .info-dot { font-size: 0.65rem; color: #0f766e; background: #ccfbf1; border-radius: 999px; padding: 0 5px; line-height: 1.4; flex-shrink: 0; }
     .data-value { font-size: 1rem; font-weight: bold; color: #0f172a; margin-top: 2px; }
     .data-unit { font-size: 0.7rem; color: #64748b; font-weight: normal; margin-left: 2px; }
+
+    .value-alert { color: #dc2626 !important; }
+    .value-alert .data-unit { color: #dc2626 !important; }
 
     .stage-0 .stage-cell { background: #dcfce7; color: #166534; }
     .stage-1 .stage-cell { background: #fef9c3; color: #854d0e; }
     .stage-2 .stage-cell { background: #ffedd5; color: #9a3412; }
     .stage-3 .stage-cell { background: #fee2e2; color: #991b1b; }
-    .stage-cell .data-label { color: inherit; opacity: 0.8; }
+    .stage-cell .data-label { color: inherit; opacity: 0.85; }
     .stage-cell .data-value { color: inherit; }
 
     .section-sub { font-size: 0.76rem; font-weight: bold; color: #0f766e; margin: 10px 0 4px 0; }
@@ -69,6 +77,7 @@
     .history-item.stage-3 { border-left-color: #dc2626; }
     .history-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 6px; font-size: 0.9rem; gap: 8px; }
     .history-meta { font-size: 0.84rem; color: #334155; line-height: 1.5; white-space: pre-line; word-break: break-word; }
+    .history-alert { color: #dc2626; font-weight: bold; }
     .history-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2e8f0; font-size: 0.84rem; color: #334155; white-space: pre-line; word-break: break-word; }
     .btn-del { background: none; border: none; color: #94a3b8; font-size: 0.8rem; cursor: pointer; padding: 0; flex-shrink: 0; }
 
@@ -89,20 +98,29 @@
     .help-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 2000; padding: 16px; overflow-y: auto; }
     .help-overlay.active { display: flex; align-items: flex-start; justify-content: center; }
     .help-modal { background: white; width: 100%; max-width: 500px; border-radius: 16px; overflow: hidden; margin: 12px 0 32px 0; }
-    .help-modal-header { background: var(--primary); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
-    .help-close-x { background: none; border: none; color: white; font-size: 1.4rem; cursor: pointer; }
-      .help-modal-body { padding: 16px; font-size: 0.95rem; line-height: 1.7; color: #334155; }
-      .help-intro { margin: 0 0 16px; }
-      .help-section { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-      .help-section h3 { color: #0f766e; font-size: 1rem; margin: 0 0 8px; }
-      .help-section p { margin: 6px 0; }
-      .help-section ol { margin: 6px 0; padding-left: 1.5em; }
-      .help-section li { margin-bottom: 6px; }
-      .help-warning { background: #fffbeb; border-color: #fbbf24; }
-      .help-warning h3 { color: #92400e; }
-      .help-modal-header { position: sticky; top: 0; z-index: 1; }
-      .help-close-x { min-width: 36px; min-height: 36px; }
-      .help-modal-body .btn { margin-top: 8px; margin-bottom: 0; }
+    .help-modal-header { background: var(--primary); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; position: sticky; top: 0; z-index: 1; }
+    .help-close-x { background: none; border: none; color: white; font-size: 1.4rem; cursor: pointer; min-width: 36px; min-height: 36px; }
+    .help-modal-body { padding: 16px; font-size: 0.95rem; line-height: 1.7; color: #334155; }
+    .help-intro { margin: 0 0 16px; }
+    .help-section { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .help-section h3 { color: #0f766e; font-size: 1rem; margin: 0 0 8px; }
+    .help-section p { margin: 6px 0; }
+    .help-section ol { margin: 6px 0; padding-left: 1.5em; }
+    .help-section li { margin-bottom: 6px; }
+    .help-warning { background: #fffbeb; border-color: #fbbf24; }
+    .help-warning h3 { color: #92400e; }
+    .help-modal-body .btn { margin-top: 8px; margin-bottom: 0; }
+
+    /* 基準値モーダル用 */
+    .ref-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 2500; padding: 16px; align-items: center; justify-content: center; }
+    .ref-overlay.active { display: flex; }
+    .ref-modal { background: white; width: 100%; max-width: 380px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .ref-modal-header { background: var(--primary); color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 1rem; }
+    .ref-modal-body { padding: 16px; font-size: 0.92rem; line-height: 1.6; color: #334155; }
+    .ref-range-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 10px 12px; margin: 8px 0 12px; }
+    .ref-range-label { font-size: 0.75rem; color: #0f766e; font-weight: bold; }
+    .ref-range-val { font-size: 1.05rem; font-weight: bold; color: #115e59; margin-top: 2px; }
+    .ref-note { font-size: 0.78rem; color: #64748b; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -165,6 +183,25 @@
     </div>
   </div>
 
+  <!-- 基準値ポップアップ -->
+  <div id="ref-overlay" class="ref-overlay" onclick="if(event.target===event.currentTarget)closeRefModal()">
+    <div class="ref-modal">
+      <div class="ref-modal-header">
+        <span id="refTitle">基準値</span>
+        <button type="button" class="help-close-x" onclick="closeRefModal()">&times;</button>
+      </div>
+      <div class="ref-modal-body">
+        <div class="ref-range-box">
+          <div class="ref-range-label">一般的な基準値（正常目安）</div>
+          <div id="refRange" class="ref-range-val"></div>
+        </div>
+        <div id="refDesc"></div>
+        <div class="ref-note">※ 基準値は測定施設や年齢・性別・治療目標によって異なります。実際の判断は担当の医師・医療スタッフにご確認ください。</div>
+        <button type="button" class="btn btn-primary" style="margin-top:14px; margin-bottom:0;" onclick="closeRefModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <div id="help-overlay" class="help-overlay" onclick="if(event.target===event.currentTarget)closeHelp()">
     <div class="help-modal">
       <div class="help-modal-header">
@@ -187,7 +224,8 @@
           <section class="help-section">
             <h3>② 提示画面：検査結果を見る</h3>
             <p>保存した記録を表示する画面です。診察時には、この画面を医療スタッフに見せてください。</p>
-            <p>体重・血圧・血糖・HbA1c・腎機能など、記録されている項目を確認できます。<strong>「糖尿病網膜症ステージ」</strong>は眼の状態を示す項目です。</p>
+            <p>各検査項目の枠を<strong>タップすると、一般的な基準値（正常目安）</strong>が表示されます。</p>
+            <p><strong>空腹時血糖が140 mg/dL以上</strong>、<strong>HbA1cが8.0%以上</strong>の場合は赤文字で表示されます。</p>
             <p>数値やステージの意味、治療の判断については担当の医療スタッフに確認してください。</p>
           </section>
 
@@ -201,7 +239,7 @@
           <section class="help-section">
             <h3>④ グラフで変化を確認</h3>
             <p>記録がたまると、体重・HbA1c・eGFRの変化をグラフで確認できます（同じ項目の数値が2回以上ある場合）。</p>
-            <p><strong>青：</strong>体重　<strong>赤：</strong>HbA1c（血糖管理の目安）　<strong>緑：</strong>eGFR（腎機能の目安）</p>
+            <p><strong>青：</strong>体重 <strong>赤：</strong>HbA1c（血糖管理の目安） <strong>緑：</strong>eGFR（腎機能の目安）</p>
             <p>左側の目盛りは体重とeGFR、右側の目盛りはHbA1cに対応しています。数値の変化だけで病状を判断しないでください。</p>
           </section>
 
@@ -240,34 +278,138 @@
     let html5QrCode = null;
     let currentIndex = 0;
 
+    // 検査項目の一般的な基準値・解説
+    const REFERENCE_RANGES = {
+      bp: {
+        title: '血圧',
+        range: '120 / 80 mmHg 未満（正常血圧）',
+        desc: '診察室血圧では 140/90 mmHg 以上が高血圧の目安とされます。糖尿病がある場合の降圧目標は 130/80 mmHg 未満が一般的です。'
+      },
+      bg_fasting: {
+        title: '血糖値（空腹時）',
+        range: '70 〜 109 mg/dL',
+        desc: '110〜125 mg/dL は境界型、126 mg/dL 以上は糖尿病型とされます。この手帳では 140 mg/dL 以上を赤文字で表示します。'
+      },
+      bg_post: {
+        title: '血糖値（食後）',
+        range: '140 mg/dL 未満（食後2時間）',
+        desc: '食後は血糖値が上がりますが、通常は2時間後に 140 mg/dL 未満に戻ります。糖尿病治療中は個別の目標値を確認してください。'
+      },
+      a1c: {
+        title: 'HbA1c（NGSP）',
+        range: '4.6 〜 6.2 %',
+        desc: '過去1〜2か月間の平均的な血糖状態を反映します。合併症予防の一般的な目標は 7.0% 未満です。この手帳では 8.0% 以上を赤文字で表示します。'
+      },
+      ast: {
+        title: 'AST（GOT）',
+        range: '13 〜 30 U/L',
+        desc: '主に肝臓や筋肉・心臓の細胞に含まれる酵素です。肝機能障害や脂肪肝などで上昇することがあります。'
+      },
+      alt: {
+        title: 'ALT（GPT）',
+        range: '男性 10〜42 / 女性 7〜23 U/L',
+        desc: '主に肝臓に含まれる酵素で、脂肪肝や薬剤性肝障害、ウイルス性肝炎などの目安になります。'
+      },
+      ggtp: {
+        title: 'γ-GTP',
+        range: '男性 13〜64 / 女性 9〜32 U/L',
+        desc: '胆道系や肝臓の酵素です。アルコールの摂取や脂肪肝、胆汁の流れの滞りなどで高くなります。'
+      },
+      ldl: {
+        title: 'LDLコレステロール（悪玉）',
+        range: '60 〜 119 mg/dL',
+        desc: '動脈硬化を進める原因となる脂質です。糖尿病がある場合は 120 mg/dL 未満（状況により 100 または 70 未満）が目標とされることが多いです。'
+      },
+      hdl: {
+        title: 'HDLコレステロール（善玉）',
+        range: '40 mg/dL 以上',
+        desc: '余分なコレステロールを回収する働きがあります。40 mg/dL 未満は低い状態（低HDLコレステロール血症）とされます。'
+      },
+      tg: {
+        title: '中性脂肪（トリグリセリド）',
+        range: '30 〜 149 mg/dL（空腹時）',
+        desc: '食後に上がりやすいため空腹時の採血で評価します。高値が続くと動脈硬化や膵炎のリスクが高まります。'
+      },
+      egfr: {
+        title: 'eGFR（推算糸球体濾過量）',
+        range: '60 mL/分/1.73m² 以上',
+        desc: '腎臓のろ過機能の目安です。60未満が3か月以上続く場合は慢性腎臓病（CKD）が疑われます。'
+      },
+      cr: {
+        title: 'Cr（クレアチニン）',
+        range: '男性 0.65〜1.07 / 女性 0.46〜0.79 mg/dL',
+        desc: '筋肉から出る老廃物で、腎臓から排泄されます。腎機能が低下すると血液中の値が上がります。'
+      },
+      ualb: {
+        title: '尿アルブミン（Cr補正）',
+        range: '30 mg/gCr 未満',
+        desc: '糖尿病腎症の早期発見に役立ちます。30〜299 は微量アルブミン尿、300 以上は顕性アルブミン尿の目安です。'
+      },
+      up: {
+        title: '尿蛋白',
+        range: '（−）陰性',
+        desc: '尿に漏れ出るたんぱく質を調べる検査です。（＋）以上が続く場合は腎臓への負担がないか詳しく調べます。'
+      },
+      stage: {
+        title: '糖尿病網膜症ステージ',
+        range: '異常なし',
+        desc: '眼の奥（網膜）の血管の状態を示します。自覚症状がなくても進行することがあるため、定期的な眼科受診が大切です。'
+      }
+    };
+
+    function openRefModal(key) {
+      const info = REFERENCE_RANGES[key];
+      if (!info) return;
+      document.getElementById('refTitle').textContent = info.title;
+      document.getElementById('refRange').textContent = info.range;
+      document.getElementById('refDesc').textContent = info.desc;
+      document.getElementById('ref-overlay').classList.add('active');
+    }
+    function closeRefModal() {
+      document.getElementById('ref-overlay').classList.remove('active');
+    }
+
     function openHelp() { document.getElementById('help-overlay').classList.add('active'); }
     function closeHelp() { document.getElementById('help-overlay').classList.remove('active'); }
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
     function unescapeNewlines(str) { return String(str || "").replace(/\r\n|\r/g, "\n").replace(/\\(r\n|r|n|\\)/g, (m, t) => t === "\\" ? "\\" : "\n"); }
 
-function formatJapaneseDateWithWeekday(dateStr) {
-  if (!dateStr) return '';
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
-  if (!m) return dateStr;
+    function isFastingBg(bgt) {
+      const t = String(bgt || '').trim();
+      return t === '' || t.includes('空腹');
+    }
 
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
+    function isBgAlert(r) {
+      if (!isFastingBg(r.bgt)) return false;
+      const v = parseFloat(r.bg);
+      return !Number.isNaN(v) && v >= 140;
+    }
 
-  const dt = new Date(y, mo - 1, d);
-  if (isNaN(dt)) return dateStr;
+    function isA1cAlert(r) {
+      const v = parseFloat(r.a1c);
+      return !Number.isNaN(v) && v >= 8.0;
+    }
 
-  const w = weekdays[dt.getDay()];
-
-  return `${y}年${mo}月${d}日(${w})`;
-}
+    function formatJapaneseDateWithWeekday(dateStr) {
+      if (!dateStr) return '';
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+      if (!m) return dateStr;
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      const dt = new Date(y, mo - 1, d);
+      if (isNaN(dt)) return dateStr;
+      return `${y}年${mo}月${d}日(${weekdays[dt.getDay()]})`;
+    }
 
     function loadRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
     function saveRecords(records) { records.sort((a, b) => (b.d || '').localeCompare(a.d || '')); localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
 
-    function cell(label, value, unit = '', extraClass = '') {
+    function cell(label, value, unit = '', extraClass = '', refKey = '', isAlert = false) {
       if (value === undefined || value === null || String(value).trim() === '') return '';
-      return `<div class="data-cell ${extraClass}"><div class="data-label">${escapeHtml(label)}</div><div class="data-value">${escapeHtml(value)}${unit ? `<span class="data-unit">${escapeHtml(unit)}</span>` : ''}</div></div>`;
+      const clickableClass = refKey ? ' clickable' : '';
+      const onclickAttr = refKey ? ` onclick="openRefModal('${escapeHtml(refKey)}')"` : '';
+      const alertClass = isAlert ? ' value-alert' : '';
+      const infoDot = refKey ? '<span class="info-dot">?</span>' : '';
+      return `<div class="data-cell ${extraClass}${clickableClass}"${onclickAttr}><div class="data-label"><span>${escapeHtml(label)}</span>${infoDot}</div><div class="data-value${alertClass}">${escapeHtml(value)}${unit ? `<span class="data-unit">${escapeHtml(unit)}</span>` : ''}</div></div>`;
     }
 
     function renderTrendChart(records) {
@@ -402,12 +544,33 @@ function formatJapaneseDateWithWeekday(dateStr) {
       const stageNum = typeof r.s === 'number' ? r.s : 0;
       const noteText = r.n ? unescapeNewlines(r.n) : '';
 
-      const vitalsHtml = [cell('体重', r.w, 'kg'), cell('血圧', r.bp, 'mmHg')].join('');
-      const bgHtml = [cell(`血糖(${r.bgt || '空腹時'})`, r.bg, 'mg/dL'), cell('HbA1c', r.a1c, '%')].join('');
-      const liverHtml = [cell('AST', r.ast, 'U/L'), cell('ALT', r.alt, 'U/L'), cell('γ-GTP', r.ggtp, 'U/L')].join('');
-      const lipidHtml = [cell('LDL', r.ldl, 'mg/dL'), cell('HDL', r.hdl, 'mg/dL'), cell('中性脂肪', r.tg, 'mg/dL')].join('');
-      const kidneyHtml = [cell('eGFR', r.egfr), cell('Cr', r.cr, 'mg/dL'), cell('尿アルブミン', r.ualb, 'mg/gCr'), cell('尿蛋白', r.up)].join('');
-      const stageHtml = cell('糖尿病網膜症ステージ', stageLabels[stageNum] || '不明', '', 'full stage-cell');
+      const bgRefKey = isFastingBg(r.bgt) ? 'bg_fasting' : 'bg_post';
+
+      const vitalsHtml = [
+        cell('体重', r.w, 'kg'),
+        cell('血圧', r.bp, 'mmHg', '', 'bp')
+      ].join('');
+      const bgHtml = [
+        cell(`血糖(${r.bgt || '空腹時'})`, r.bg, 'mg/dL', '', bgRefKey, isBgAlert(r)),
+        cell('HbA1c', r.a1c, '%', '', 'a1c', isA1cAlert(r))
+      ].join('');
+      const liverHtml = [
+        cell('AST', r.ast, 'U/L', '', 'ast'),
+        cell('ALT', r.alt, 'U/L', '', 'alt'),
+        cell('γ-GTP', r.ggtp, 'U/L', '', 'ggtp')
+      ].join('');
+      const lipidHtml = [
+        cell('LDL', r.ldl, 'mg/dL', '', 'ldl'),
+        cell('HDL', r.hdl, 'mg/dL', '', 'hdl'),
+        cell('中性脂肪', r.tg, 'mg/dL', '', 'tg')
+      ].join('');
+      const kidneyHtml = [
+        cell('eGFR', r.egfr, '', '', 'egfr'),
+        cell('Cr', r.cr, 'mg/dL', '', 'cr'),
+        cell('尿アルブミン', r.ualb, 'mg/gCr', '', 'ualb'),
+        cell('尿蛋白', r.up, '', '', 'up')
+      ].join('');
+      const stageHtml = cell('糖尿病網膜症ステージ', stageLabels[stageNum] || '不明', '', 'full stage-cell', 'stage');
 
       container.innerHTML = `
         <div id="activeCard" class="status-card stage-${escapeHtml(stageNum)}">
@@ -415,6 +578,7 @@ function formatJapaneseDateWithWeekday(dateStr) {
             <span class="card-date">${escapeHtml(formatJapaneseDateWithWeekday(r.d))}</span>
             ${r.h ? `<span class="card-hospital">${escapeHtml(r.h)}</span>` : ''}
           </div>
+          <div class="tap-hint">「?」付きの項目をタップすると正常値の目安を表示</div>
           ${vitalsHtml ? `<div class="data-grid">${vitalsHtml}</div>` : ''}
           ${bgHtml ? `<div class="section-sub">血糖コントロール</div><div class="data-grid">${bgHtml}</div>` : ''}
           ${liverHtml ? `<div class="section-sub">肝機能</div><div class="data-grid three">${liverHtml}</div>` : ''}
@@ -435,12 +599,18 @@ function formatJapaneseDateWithWeekday(dateStr) {
       if (records.length === 0) { container.innerHTML = '<p style="color:#64748b;">履歴はありません。</p>'; return; }
       container.innerHTML = records.map((r, idx) => {
         const lines = [];
-        if (r.w || r.bp) lines.push(`体重 ${r.w || '-'}kg ／ 血圧 ${r.bp || '-'}mmHg`);
-        if (r.bg || r.a1c) lines.push(`血糖(${r.bgt || '空腹時'}) ${r.bg || '-'} ／ HbA1c ${r.a1c || '-'}%`);
-        if (r.ast || r.alt || r.ggtp) lines.push(`AST ${r.ast || '-'} / ALT ${r.alt || '-'} / γ-GTP ${r.ggtp || '-'}`);
-        if (r.ldl || r.hdl || r.tg) lines.push(`LDL ${r.ldl || '-'} / HDL ${r.hdl || '-'} / TG ${r.tg || '-'}`);
-        if (r.egfr || r.cr || r.ualb || r.up) lines.push(`eGFR ${r.egfr || '-'} / Cr ${r.cr || '-'} / uAlb ${r.ualb || '-'} / 尿蛋白 ${r.up || '-'}`);
-        lines.push(`網膜症：${stageLabels[r.s] || '不明'}`);
+        if (r.w || r.bp) lines.push(`体重 ${escapeHtml(r.w || '-')}kg ／ 血圧 ${escapeHtml(r.bp || '-')}mmHg`);
+        if (r.bg || r.a1c) {
+          const bgText = escapeHtml(r.bg || '-');
+          const bgHtml = isBgAlert(r) ? `<span class="history-alert">${bgText}</span>` : bgText;
+          const a1cText = escapeHtml(r.a1c || '-');
+          const a1cHtml = isA1cAlert(r) ? `<span class="history-alert">${a1cText}</span>` : a1cText;
+          lines.push(`血糖(${escapeHtml(r.bgt || '空腹時')}) ${bgHtml} ／ HbA1c ${a1cHtml}%`);
+        }
+        if (r.ast || r.alt || r.ggtp) lines.push(`AST ${escapeHtml(r.ast || '-')} / ALT ${escapeHtml(r.alt || '-')} / γ-GTP ${escapeHtml(r.ggtp || '-')}`);
+        if (r.ldl || r.hdl || r.tg) lines.push(`LDL ${escapeHtml(r.ldl || '-')} / HDL ${escapeHtml(r.hdl || '-')} / TG ${escapeHtml(r.tg || '-')}`);
+        if (r.egfr || r.cr || r.ualb || r.up) lines.push(`eGFR ${escapeHtml(r.egfr || '-')} / Cr ${escapeHtml(r.cr || '-')} / uAlb ${escapeHtml(r.ualb || '-')} / 尿蛋白 ${escapeHtml(r.up || '-')}`);
+        lines.push(`網膜症：${escapeHtml(stageLabels[r.s] || '不明')}`);
         const noteText = r.n ? unescapeNewlines(r.n) : '';
         return `
           <div class="history-item stage-${escapeHtml(r.s ?? 0)}" onclick="openInHome(${idx})">
@@ -448,7 +618,7 @@ function formatJapaneseDateWithWeekday(dateStr) {
               <span>${escapeHtml(formatJapaneseDateWithWeekday(r.d))}${r.h ? ' ｜ ' + escapeHtml(r.h) : ''}</span>
               <button class="btn-del" onclick="event.stopPropagation(); deleteRecord(${idx})">削除</button>
             </div>
-            <div class="history-meta">${escapeHtml(lines.join('\n'))}</div>
+            <div class="history-meta">${lines.join('\n')}</div>
             ${noteText ? `<div class="history-note"><strong>ポイント：</strong>\n${escapeHtml(noteText)}</div>` : ''}
           </div>`;
       }).join('');
