@@ -286,7 +286,7 @@
 <div class="container">
   <div class="header-row">
     <h1>糖尿病連携手帳（電子版） - 入力画面</h1>
-    <button type="button" class="help-btn no-print" onclick="openHelpModal()">？ ヘルプ</button>
+    <button type="button" class="help-btn no-print" onclick="openHelpModal()">HELP</button>
   </div>
   <div class="notice">
     🔒 このアプリはローカル（オフライン）のJavaScriptのみで動作しています。入力内容が外部サーバーへ送信されることはありません。
@@ -645,12 +645,7 @@ var qrcode = function() {
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
   function setStatus(msg) { const el = document.getElementById("status-msg"); el.textContent = msg; clearTimeout(setStatus._t); setStatus._t = setTimeout(() => { el.textContent = ""; }, 2500); }
   function sanitizeField(str) {
-    return String(str || "").replace(/\|/g, "｜").replace(/
-|
-|
-/g, "
-").trim().split("
-").map(l => l.replace(/\/g, "\\")).join("\n");
+    return String(str || "").replace(/\|/g, "｜").replace(/\r\n|\r|\n/g, "\n").trim().split("\n").map(l => l.replace(/\\/g, "\\\\")).join("\\n");
   }
 
   function openHelpModal() { document.getElementById("help-modal").classList.add("active"); }
@@ -801,8 +796,7 @@ var qrcode = function() {
     if (data.egfr || data.cr || data.ualb || data.up) lines.push(`腎：eGFR ${data.egfr || "-"} / Cr ${data.cr || "-"} / uAlb ${data.ualb || "-"} / 尿蛋白 ${data.up || "-"}`);
     lines.push(`網膜症：${valid ? STAGE_LABELS[data.s] : "未選択（必須）"}`);
     if (data.n) lines.push(`ポイント：${data.n}`);
-    document.getElementById("summary-box").textContent = lines.join("
-");
+    document.getElementById("summary-box").textContent = lines.join("\n");
 
     const qrEl = document.getElementById("qr-output");
     if (!valid) {
