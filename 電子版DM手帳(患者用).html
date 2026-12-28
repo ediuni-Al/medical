@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>糖尿病連携手帳(電子版)</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root { --primary: #0f766e; --bg: #f8fafc; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 0 0 80px 0; }
+    header { position: relative; background: var(--primary); color: white; padding: 14px 76px 14px 16px; text-align: center; font-weight: bold; font-size: 1.05rem; }
+    .help-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.55); border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .pager-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px; background: white; padding: 8px 12px; border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .pager-btn {
+      background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;
+      border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; font-weight: bold; cursor: pointer;
+    }
+    .pager-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .pager-info { font-size: 0.84rem; font-weight: bold; color: #334155; text-align: center; }
+
+    .status-card { background: white; border-radius: 16px; padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-top: 8px solid #cbd5e1; margin-bottom: 16px; touch-action: pan-y; }
+    .status-card.stage-0 { border-top-color: #16a34a; }
+    .status-card.stage-1 { border-top-color: #ca8a04; }
+    .status-card.stage-2 { border-top-color: #ea580c; }
+    .status-card.stage-3 { border-top-color: #dc2626; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .card-date { font-weight: bold; font-size: 0.98rem; }
+    .card-hospital { font-size: 0.82rem; color: #0f766e; background: #ccfbf1; padding: 3px 10px; border-radius: 999px; font-weight: bold; }
+
+    .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .data-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+    .data-cell { background: #f1f5f9; border-radius: 8px; padding: 8px 10px; }
+    .data-cell.full { grid-column: 1 / -1; }
+    .data-label { font-size: 0.72rem; color: #64748b; }
+    .data-value { font-size: 1rem; font-weight: bold; color: #0f172a; margin-top: 2px; }
+    .data-unit { font-size: 0.7rem; color: #64748b; font-weight: normal; margin-left: 2px; }
+
+    .stage-0 .stage-cell { background: #dcfce7; color: #166534; }
+    .stage-1 .stage-cell { background: #fef9c3; color: #854d0e; }
+    .stage-2 .stage-cell { background: #ffedd5; color: #9a3412; }
+    .stage-3 .stage-cell { background: #fee2e2; color: #991b1b; }
+    .stage-cell .data-label { color: inherit; opacity: 0.8; }
+    .stage-cell .data-value { color: inherit; }
+
+    .section-sub { font-size: 0.76rem; font-weight: bold; color: #0f766e; margin: 10px 0 4px 0; }
+    .note-box { text-align: left; background: #fffbeb; border: 1px solid #fde68a; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; white-space: pre-wrap; word-break: break-word; margin-top: 10px; }
+
+    .trend-card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .trend-title { font-size: 0.92rem; font-weight: bold; color: #0f172a; margin: 0 0 8px 0; }
+    .trend-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: #475569; margin-bottom: 8px; }
+    .trend-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+    #trendCanvas { width: 100%; height: 240px; display: block; border-radius: 8px; background: #f8fafc; }
+    .trend-note { font-size: 0.72rem; color: #64748b; margin-top: 6px; }
+
+    .history-item { background: white; border-radius: 10px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 6px solid #cbd5e1; cursor: pointer; }
+    .history-item.stage-0 { border-left-color: #16a34a; }
+    .history-item.stage-1 { border-left-color: #ca8a04; }
+    .history-item.stage-2 { border-left-color: #ea580c; }
+    .history-item.stage-3 { border-left-color: #dc2626; }
+    .history-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 6px; font-size: 0.9rem; gap: 8px; }
+    .history-meta { font-size: 0.84rem; color: #334155; line-height: 1.5; white-space: pre-line; word-break: break-word; }
+    .history-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2e8f0; font-size: 0.84rem; color: #334155; white-space: pre-line; word-break: break-word; }
+    .btn-del { background: none; border: none; color: #94a3b8; font-size: 0.8rem; cursor: pointer; padding: 0; flex-shrink: 0; }
+
+    #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 12px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-file { display: block; width: 100%; padding: 14px; border: 2px dashed #cbd5e1; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-bottom: 10px; background: #f8fafc; color: #475569; text-align: center; box-sizing: border-box; }
+
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 10px 0; }
+    nav button { background: none; border: none; font-size: 0.85rem; font-weight: bold; color: #64748b; padding: 6px 12px; cursor: pointer; }
+    nav button.active { color: var(--primary); }
+
+    .camera-error { font-size: 0.85rem; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px; margin-bottom: 12px; display: none; }
+    .debug-box { font-size: 0.75rem; color: #94a3b8; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-top: 8px; word-break: break-all; }
+    .success-toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #166534; color: white; padding: 12px 24px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; display: none; }
+
+    .help-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 2000; padding: 16px; overflow-y: auto; }
+    .help-overlay.active { display: flex; align-items: flex-start; justify-content: center; }
+    .help-modal { background: white; width: 100%; max-width: 500px; border-radius: 16px; overflow: hidden; margin: 12px 0 32px 0; }
+    .help-modal-header { background: var(--primary); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
+    .help-close-x { background: none; border: none; color: white; font-size: 1.4rem; cursor: pointer; }
+    .help-modal-body { padding: 16px; font-size: 0.9rem; line-height: 1.6; color: #334155; }
+  </style>
+</head>
+<body>
+  <div id="success-toast" class="success-toast"></div>
+  <header>
+    糖尿病連携手帳(電子版)
+    <button type="button" class="help-btn" onclick="openHelp()">HELP</button>
+  </header>
+
+  <div class="container">
+    <div id="tab-home" class="tab-content active">
+      <div id="pagerBar" class="pager-bar" style="display:none;">
+        <button type="button" id="btnPrevRecord" class="pager-btn" onclick="stepRecord(1)">← 過去へ</button>
+        <div id="pagerInfo" class="pager-info"></div>
+        <button type="button" id="btnNextRecord" class="pager-btn" onclick="stepRecord(-1)">最新へ →</button>
+      </div>
+      <div id="latestView"></div>
+      <div id="trendCard" class="trend-card" style="display:none;">
+        <div class="trend-title">体重 / HbA1c / eGFR 変遷グラフ</div>
+        <div class="trend-legend">
+          <span><i class="legend-line" style="background:#2563eb;"></i>体重 (kg)</span>
+          <span><i class="legend-line" style="background:#dc2626;"></i>HbA1c (%)</span>
+          <span><i class="legend-line" style="background:#0f766e;"></i>eGFR</span>
+        </div>
+        <canvas id="trendCanvas"></canvas>
+        <div id="trendSummary" class="trend-note"></div>
+      </div>
+      <button class="btn btn-primary" onclick="switchTab('scan')">＋ 新しいQRコードを読み取る</button>
+    </div>
+
+    <div id="tab-scan" class="tab-content">
+      <div style="text-align:center; margin-bottom:10px; font-weight:bold;">医療機関で提示されたQRコードを写してください</div>
+      <div id="camera-error" class="camera-error"></div>
+      <div id="reader"></div>
+      <label class="btn-file">
+        写真からQRコードを読み取る
+        <input type="file" accept="image/*" style="display:none;" onchange="scanFromFile(event)">
+      </label>
+      <button class="btn btn-secondary" onclick="stopScanner(); switchTab('home');">キャンセル</button>
+      <hr style="margin:20px 0; border:none; border-top:1px solid #cbd5e1;">
+      <div style="font-size:0.85rem; color:#64748b; margin-bottom:6px;">【テスト・手動用】QR文字列を貼り付け：</div>
+      <input type="text" id="manualInput" placeholder="DMNOTE|1|..." style="width:100%; padding:10px; box-sizing:border-box; margin-bottom:8px; border-radius:8px; border:1px solid #cbd5e1;">
+      <button class="btn btn-secondary" onclick="handleDecodedText(document.getElementById('manualInput').value)">手動で取り込む</button>
+      <div id="debug-output" class="debug-box" style="display:none;"></div>
+    </div>
+
+    <div id="tab-history" class="tab-content">
+      <h2 style="font-size:1.1rem; margin-top:0;">過去の記録（タップで提示画面に表示）</h2>
+      <div id="historyList"></div>
+    </div>
+
+    <div id="tab-backup" class="tab-content">
+      <h2 style="font-size:1.1rem; margin-top:0;">データ保存・引き継ぎ</h2>
+      <p style="font-size:0.9rem; color:#475569;">記録はこのスマートフォン内にのみ保存されています。</p>
+      <button class="btn btn-primary" onclick="exportData()">履歴をファイルに保存（バックアップ）</button>
+      <label class="btn btn-secondary" style="display:block; text-align:center; box-sizing:border-box;">
+        ファイルから復元
+        <input type="file" accept=".json" style="display:none;" onchange="importData(event)">
+      </label>
+    </div>
+  </div>
+
+  <div id="help-overlay" class="help-overlay" onclick="if(event.target===event.currentTarget)closeHelp()">
+    <div class="help-modal">
+      <div class="help-modal-header">
+        <span>操作方法ガイド</span>
+        <button type="button" class="help-close-x" onclick="closeHelp()">&times;</button>
+      </div>
+      <div class="help-modal-body">
+        <p><strong>・過去表示：</strong>提示画面のカードを左右にスワイプするか、「← 過去へ」「最新へ →」で切り替えられます。</p>
+        <p><strong>・日付表記：</strong>令和などの和暦と曜日（例：令和8年12月18日(金)）で表示します。</p>
+        <p><strong>・グラフ目盛り：</strong>左目盛りに体重・eGFR、右目盛りにHbA1cのレンジ目盛りを表示しています。</p>
+        <button type="button" class="btn btn-primary" style="margin-top:8px; margin-bottom:0;" onclick="closeHelp()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <button id="nav-home" class="active" onclick="switchTab('home')">提示画面</button>
+    <button id="nav-scan" onclick="switchTab('scan')">QR読取</button>
+    <button id="nav-history" onclick="switchTab('history')">記録一覧</button>
+    <button id="nav-backup" onclick="switchTab('backup')">データ管理</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'dm_note_records_v1';
+    const stageLabels = { 0: "異常なし", 1: "単純型", 2: "前増殖型", 3: "増殖型" };
+    const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+    let html5QrCode = null;
+    let currentIndex = 0;
+
+    function openHelp() { document.getElementById('help-overlay').classList.add('active'); }
+    function closeHelp() { document.getElementById('help-overlay').classList.remove('active'); }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+    function unescapeNewlines(str) { return String(str || "").replace(/\r\n|\r/g, "\n").replace(/\\(r\n|r|n|\\)/g, (m, t) => t === "\\" ? "\\" : "\n"); }
+
+function formatJapaneseDateWithWeekday(dateStr) {
+  if (!dateStr) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!m) return dateStr;
+
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+
+  const dt = new Date(y, mo - 1, d);
+  if (isNaN(dt)) return dateStr;
+
+  const w = weekdays[dt.getDay()];
+
+  return `${y}年${mo}月${d}日(${w})`;
+}
+
+    function loadRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+    function saveRecords(records) { records.sort((a, b) => (b.d || '').localeCompare(a.d || '')); localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+
+    function cell(label, value, unit = '', extraClass = '') {
+      if (value === undefined || value === null || String(value).trim() === '') return '';
+      return `<div class="data-cell ${extraClass}"><div class="data-label">${escapeHtml(label)}</div><div class="data-value">${escapeHtml(value)}${unit ? `<span class="data-unit">${escapeHtml(unit)}</span>` : ''}</div></div>`;
+    }
+
+    function renderTrendChart(records) {
+      const card = document.getElementById('trendCard');
+      const sorted = [...records].filter(r => r.d).sort((a, b) => a.d.localeCompare(b.d)).slice(-10);
+      const seriesDefs = [
+        { key: 'w', label: '体重', unit: 'kg', color: '#2563eb', axis: 'left' },
+        { key: 'egfr', label: 'eGFR', unit: '', color: '#0f766e', axis: 'left' },
+        { key: 'a1c', label: 'HbA1c', unit: '%', color: '#dc2626', axis: 'right' }
+      ];
+      const hasAny = seriesDefs.some(s => sorted.filter(r => !Number.isNaN(parseFloat(r[s.key]))).length >= 2);
+      if (!hasAny) { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+
+      const canvas = document.getElementById('trendCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, rect.width || 460);
+      const h = 240;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 42, padR = 40, padT = 16, padB = 34;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+
+      const leftVals = sorted.flatMap(r => [parseFloat(r.w), parseFloat(r.egfr)]).filter(v => !Number.isNaN(v));
+      const leftMin = Math.floor((Math.min(...leftVals) - 2) / 5) * 5;
+      const leftMax = Math.ceil((Math.max(...leftVals) + 2) / 5) * 5;
+      const leftSpan = (leftMax - leftMin) || 1;
+
+      const a1cVals = sorted.map(r => parseFloat(r.a1c)).filter(v => !Number.isNaN(v));
+      const rightMin = a1cVals.length ? Math.max(0, Math.floor((Math.min(...a1cVals) - 0.5) * 2) / 2) : 4;
+      const rightMax = a1cVals.length ? Math.ceil((Math.max(...a1cVals) + 0.5) * 2) / 2 : 10;
+      const rightSpan = (rightMax - rightMin) || 1;
+
+      ctx.font = '10px sans-serif';
+      for (let g = 0; g <= 4; g++) {
+        const ratio = g / 4;
+        const y = padT + plotH * ratio;
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+
+        const lTick = (leftMax - leftSpan * ratio).toFixed(0);
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'right';
+        ctx.fillText(lTick, padL - 6, y + 3);
+
+        const rTick = (rightMax - rightSpan * ratio).toFixed(1);
+        ctx.fillStyle = '#dc2626'; ctx.textAlign = 'left';
+        ctx.fillText(rTick, w - padR + 6, y + 3);
+      }
+
+      const n = sorted.length;
+      const xAt = idx => n === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (n - 1);
+
+      ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
+      sorted.forEach((r, idx) => {
+        if (n <= 6 || idx % 2 === 0 || idx === n - 1) {
+          ctx.fillText(r.d.slice(5), xAt(idx), h - 10);
+        }
+      });
+
+      const summaries = [];
+      seriesDefs.forEach(def => {
+        const pts = sorted.map((r, idx) => ({ idx, val: parseFloat(r[def.key]) })).filter(p => !Number.isNaN(p.val));
+        if (pts.length === 0) return;
+        const yOf = val => def.axis === 'right'
+          ? padT + plotH - ((val - rightMin) / rightSpan) * plotH
+          : padT + plotH - ((val - leftMin) / leftSpan) * plotH;
+
+        ctx.strokeStyle = def.color; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        pts.forEach((p, i) => { const x = xAt(p.idx), y = yOf(p.val); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke();
+
+        ctx.fillStyle = def.color;
+        pts.forEach(p => { ctx.beginPath(); ctx.arc(xAt(p.idx), yOf(p.val), 3.2, 0, Math.PI * 2); ctx.fill(); });
+
+        const latest = pts[pts.length - 1].val;
+        summaries.push(`${def.label}: 最新 ${latest}${def.unit}`);
+      });
+
+      document.getElementById('trendSummary').textContent = `左軸: 体重/eGFR (${leftMin}〜${leftMax}) ／ 右軸: HbA1c (${rightMin.toFixed(1)}〜${rightMax.toFixed(1)}%) ／ ` + summaries.join('・');
+    }
+
+    function bindSwipe(el) {
+      let startX = 0, startY = 0;
+      el.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        startX = t.clientX; startY = t.clientY;
+      }, { passive: true });
+      el.addEventListener('touchend', e => {
+        const t = e.changedTouches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0) stepRecord(1);
+          else stepRecord(-1);
+        }
+      }, { passive: true });
+    }
+
+    function stepRecord(delta) {
+      const records = loadRecords();
+      if (records.length === 0) return;
+      const next = currentIndex + delta;
+      if (next < 0 || next >= records.length) return;
+      currentIndex = next;
+      renderHome();
+    }
+
+    function renderHome() {
+      const records = loadRecords();
+      const container = document.getElementById('latestView');
+      const pager = document.getElementById('pagerBar');
+      if (records.length === 0) {
+        pager.style.display = 'none';
+        container.innerHTML = `<div class="status-card" style="text-align:center;"><p style="color:#64748b;">まだ記録がありません。<br>下のボタンからQRコードを読み取ってください。</p></div>`;
+        document.getElementById('trendCard').style.display = 'none';
+        return;
+      }
+      if (currentIndex >= records.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = 0;
+
+      pager.style.display = 'flex';
+      document.getElementById('btnPrevRecord').disabled = currentIndex >= records.length - 1;
+      document.getElementById('btnNextRecord').disabled = currentIndex <= 0;
+      document.getElementById('pagerInfo').textContent = `${currentIndex === 0 ? '最新' : '過去'} (${currentIndex + 1} / ${records.length}件)  スワイプ可`;
+
+      const r = records[currentIndex];
+      const stageNum = typeof r.s === 'number' ? r.s : 0;
+      const noteText = r.n ? unescapeNewlines(r.n) : '';
+
+      const vitalsHtml = [cell('体重', r.w, 'kg'), cell('血圧', r.bp, 'mmHg')].join('');
+      const bgHtml = [cell(`血糖(${r.bgt || '空腹時'})`, r.bg, 'mg/dL'), cell('HbA1c', r.a1c, '%')].join('');
+      const liverHtml = [cell('AST', r.ast, 'U/L'), cell('ALT', r.alt, 'U/L'), cell('γ-GTP', r.ggtp, 'U/L')].join('');
+      const lipidHtml = [cell('LDL', r.ldl, 'mg/dL'), cell('HDL', r.hdl, 'mg/dL'), cell('中性脂肪', r.tg, 'mg/dL')].join('');
+      const kidneyHtml = [cell('eGFR', r.egfr), cell('Cr', r.cr, 'mg/dL'), cell('尿アルブミン', r.ualb, 'mg/gCr'), cell('尿蛋白', r.up)].join('');
+      const stageHtml = cell('糖尿病網膜症ステージ', stageLabels[stageNum] || '不明', '', 'full stage-cell');
+
+      container.innerHTML = `
+        <div id="activeCard" class="status-card stage-${escapeHtml(stageNum)}">
+          <div class="card-top">
+            <span class="card-date">${escapeHtml(formatJapaneseDateWithWeekday(r.d))}</span>
+            ${r.h ? `<span class="card-hospital">${escapeHtml(r.h)}</span>` : ''}
+          </div>
+          ${vitalsHtml ? `<div class="data-grid">${vitalsHtml}</div>` : ''}
+          ${bgHtml ? `<div class="section-sub">血糖コントロール</div><div class="data-grid">${bgHtml}</div>` : ''}
+          ${liverHtml ? `<div class="section-sub">肝機能</div><div class="data-grid three">${liverHtml}</div>` : ''}
+          ${lipidHtml ? `<div class="section-sub">脂質</div><div class="data-grid three">${lipidHtml}</div>` : ''}
+          ${kidneyHtml ? `<div class="section-sub">腎機能・尿検査</div><div class="data-grid">${kidneyHtml}</div>` : ''}
+          <div class="section-sub">糖尿病網膜症ステージ</div>
+          <div class="data-grid">${stageHtml}</div>
+          ${noteText ? `<div class="note-box"><strong>治療・指導のポイント：</strong>\n${escapeHtml(noteText)}</div>` : ''}
+        </div>`;
+
+      bindSwipe(document.getElementById('activeCard'));
+      renderTrendChart(records);
+    }
+
+    function renderHistory() {
+      const records = loadRecords();
+      const container = document.getElementById('historyList');
+      if (records.length === 0) { container.innerHTML = '<p style="color:#64748b;">履歴はありません。</p>'; return; }
+      container.innerHTML = records.map((r, idx) => {
+        const lines = [];
+        if (r.w || r.bp) lines.push(`体重 ${r.w || '-'}kg ／ 血圧 ${r.bp || '-'}mmHg`);
+        if (r.bg || r.a1c) lines.push(`血糖(${r.bgt || '空腹時'}) ${r.bg || '-'} ／ HbA1c ${r.a1c || '-'}%`);
+        if (r.ast || r.alt || r.ggtp) lines.push(`AST ${r.ast || '-'} / ALT ${r.alt || '-'} / γ-GTP ${r.ggtp || '-'}`);
+        if (r.ldl || r.hdl || r.tg) lines.push(`LDL ${r.ldl || '-'} / HDL ${r.hdl || '-'} / TG ${r.tg || '-'}`);
+        if (r.egfr || r.cr || r.ualb || r.up) lines.push(`eGFR ${r.egfr || '-'} / Cr ${r.cr || '-'} / uAlb ${r.ualb || '-'} / 尿蛋白 ${r.up || '-'}`);
+        lines.push(`網膜症：${stageLabels[r.s] || '不明'}`);
+        const noteText = r.n ? unescapeNewlines(r.n) : '';
+        return `
+          <div class="history-item stage-${escapeHtml(r.s ?? 0)}" onclick="openInHome(${idx})">
+            <div class="history-header">
+              <span>${escapeHtml(formatJapaneseDateWithWeekday(r.d))}${r.h ? ' ｜ ' + escapeHtml(r.h) : ''}</span>
+              <button class="btn-del" onclick="event.stopPropagation(); deleteRecord(${idx})">削除</button>
+            </div>
+            <div class="history-meta">${escapeHtml(lines.join('\n'))}</div>
+            ${noteText ? `<div class="history-note"><strong>ポイント：</strong>\n${escapeHtml(noteText)}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function openInHome(idx) {
+      currentIndex = idx;
+      switchTab('home');
+    }
+
+    function deleteRecord(index) {
+      if (!confirm('この記録を削除しますか？')) return;
+      const records = loadRecords(); records.splice(index, 1); saveRecords(records);
+      if (currentIndex >= records.length) currentIndex = 0;
+      renderHome(); renderHistory();
+    }
+
+    function expandShortDate(sd) {
+      if (!sd) return '';
+      if (sd.length === 6) return `20${sd.slice(0,2)}-${sd.slice(2,4)}-${sd.slice(4,6)}`;
+      if (sd.length === 8) return `${sd.slice(0,4)}-${sd.slice(4,6)}-${sd.slice(6,8)}`;
+      return sd;
+    }
+
+    function parseDMNoteV1(text) {
+      if (!text.startsWith('DMNOTE|1|')) return null;
+      const p = text.split('|'); if (p.length < 20) return null;
+      return {
+        type: 'DMNOTE', d: expandShortDate(p[2]), h: (p[3] || '').trim(),
+        w: p[4] || '', bp: p[5] || '', bgt: p[6] || '', bg: p[7] || '', a1c: p[8] || '',
+        ast: p[9] || '', alt: p[10] || '', ggtp: p[11] || '', ldl: p[12] || '', hdl: p[13] || '', tg: p[14] || '',
+        egfr: p[15] || '', cr: p[16] || '', ualb: p[17] || '', up: p[18] || '',
+        s: Number(p[19] || 0), n: unescapeNewlines(p.slice(20).join('|').trim())
+      };
+    }
+
+    function parseDMRet(text) {
+      if (text.startsWith('DMRET|3|')) { const p = text.split('|'); return p.length < 6 ? null : { type: 'DMRET', d: expandShortDate(p[2]), s: Number(p[3]), h: (p[5] || '').trim(), n: unescapeNewlines(p.slice(6).join('|').trim()) }; }
+      if (text.startsWith('DMRET|2|')) { const p = text.split('|'); return p.length < 5 ? null : { type: 'DMRET', d: expandShortDate(p[2]), s: Number(p[3]), h: '', n: unescapeNewlines(p.slice(5).join('|').trim()) }; }
+      if (text.startsWith('DMRET|1|')) { const p = text.split('|'); return p.length < 5 ? null : { type: 'DMRET', d: p[2], s: Number(p[3]), h: '', n: unescapeNewlines(p.slice(5).join('|').trim()) }; }
+      return null;
+    }
+
+    function showToast(msg) { const t = document.getElementById('success-toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 2500); }
+
+    async function handleDecodedText(text) {
+      text = text.trim();
+      const debugEl = document.getElementById('debug-output');
+      debugEl.style.display = 'block'; debugEl.textContent = '読み取り内容: ' + text;
+      if (!text) return;
+      const obj = parseDMNoteV1(text) || parseDMRet(text);
+      if (!obj) { alert('このアプリ用のQRコードではありません。'); return; }
+      const records = loadRecords();
+      const idx = records.findIndex(r => r.d === obj.d && (r.h || '') === (obj.h || ''));
+      if (idx >= 0) records[idx] = obj; else records.push(obj);
+      saveRecords(records);
+      currentIndex = 0;
+      await stopScannerAsync(); renderHome(); switchTab('home');
+      showToast(`${formatJapaneseDateWithWeekday(obj.d)} の記録を保存しました`);
+    }
+
+    async function stopScannerAsync() { if (html5QrCode && html5QrCode.isScanning) { try { await html5QrCode.stop(); } catch {} } }
+    function stopScanner() { stopScannerAsync().catch(() => {}); }
+
+    async function scanFromFile(event) {
+      const file = event.target.files[0]; if (!file) return;
+      try { if (!html5QrCode) html5QrCode = new Html5Qrcode("reader"); handleDecodedText(await html5QrCode.scanFile(file, true)); }
+      catch { alert('写真からQRコードを読み取れませんでした。'); }
+      event.target.value = '';
+    }
+
+    function startScanner() {
+      const errBox = document.getElementById('camera-error'); errBox.style.display = 'none';
+      if (typeof Html5Qrcode === 'undefined') { errBox.textContent = 'QR読み取りライブラリを読み込めませんでした。'; errBox.style.display = 'block'; return; }
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } }, decodedText => handleDecodedText(decodedText), () => {})
+        .catch(() => { errBox.textContent = 'カメラを起動できませんでした。「写真からQRコードを読み取る」をお使いください。'; errBox.style.display = 'block'; });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.getElementById('nav-' + tabName).classList.add('active');
+      if (tabName === 'scan') startScanner(); else stopScanner();
+      if (tabName === 'home') renderHome();
+      if (tabName === 'history') renderHistory();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(loadRecords(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `dm_note_backup_${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { try { const data = JSON.parse(e.target.result); if (Array.isArray(data)) { saveRecords(data); currentIndex = 0; alert('データを復元しました。'); switchTab('home'); } } catch { alert('ファイルの読み込みに失敗しました。'); } };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener('resize', () => { if (document.getElementById('tab-home').classList.contains('active')) renderTrendChart(loadRecords()); });
+    renderHome();
+  </script>
+</body>
+</html>
