@@ -3,38 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>糖尿病連携手帳(電子版)</title>
+  <title>糖尿病連携手帳(電子版) - 患者用</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    :root { --primary: #0f766e; --bg: #f8fafc; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 0 0 80px 0; }
+    :root { --primary: #0f766e; --bg: #f8fafc; --danger: #dc2626; --warn: #ea580c; --ok: #16a34a; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 0 0 84px 0; }
     header { position: relative; background: var(--primary); color: white; padding: 14px 76px 14px 16px; text-align: center; font-weight: bold; font-size: 1.05rem; }
     .help-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.55); border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
-    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
-    .pager-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 10px; background: white; padding: 8px 12px; border-radius: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    }
-    .pager-btn {
-      background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;
-      border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; font-weight: bold; cursor: pointer;
-    }
-    .pager-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .pager-info { font-size: 0.84rem; font-weight: bold; color: #334155; text-align: center; }
+    /* 眼科未受診・予定超過アラートバナー（最上段・内科医向け視認性重視） */
+    .eye-alert { border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-left: 8px solid; }
+    .eye-alert-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 4px 0; line-height: 1.35; }
+    .eye-alert-sub { font-size: 0.84rem; margin: 0; line-height: 1.45; }
+    .eye-alert.danger { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+    .eye-alert.warn { background: #fff7ed; border-color: #ea580c; color: #9a3412; }
+    .eye-alert.soon { background: #fefce8; border-color: #ca8a04; color: #854d0e; }
+    .eye-alert.ok { background: #f0fdf4; border-color: #16a34a; color: #166534; }
 
-    .status-card { background: white; border-radius: 16px; padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-top: 8px solid #cbd5e1; margin-bottom: 16px; touch-action: pan-y; }
+    .pager-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; background: white; padding: 8px 12px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .pager-btn { background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+    .pager-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .pager-info { font-size: 0.82rem; font-weight: bold; color: #334155; text-align: center; }
+
+    .status-card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-top: 8px solid #cbd5e1; margin-bottom: 14px; touch-action: pan-y; }
     .status-card.stage-0 { border-top-color: #16a34a; }
     .status-card.stage-1 { border-top-color: #ca8a04; }
     .status-card.stage-2 { border-top-color: #ea580c; }
     .status-card.stage-3 { border-top-color: #dc2626; }
+    .status-card.dm-card { border-top-color: #0284c7; }
 
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .card-date { font-weight: bold; font-size: 0.98rem; }
-    .card-hospital { font-size: 0.82rem; color: #0f766e; background: #ccfbf1; padding: 3px 10px; border-radius: 999px; font-weight: bold; }
+    .card-date { font-weight: bold; font-size: 0.96rem; }
+    .badge-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .card-hospital { font-size: 0.78rem; color: #0f766e; background: #ccfbf1; padding: 3px 9px; border-radius: 999px; font-weight: bold; }
+    .card-type-badge { font-size: 0.72rem; font-weight: bold; padding: 2px 8px; border-radius: 999px; }
+    .card-type-badge.dm { background: #e0f2fe; color: #0369a1; }
+    .card-type-badge.eye { background: #fae8ff; color: #86198f; }
 
     .tap-hint { font-size: 0.72rem; color: #64748b; text-align: right; margin: -4px 0 8px 0; }
 
@@ -48,7 +56,6 @@
     .data-label .info-dot { font-size: 0.65rem; color: #0f766e; background: #ccfbf1; border-radius: 999px; padding: 0 5px; line-height: 1.4; flex-shrink: 0; }
     .data-value { font-size: 1rem; font-weight: bold; color: #0f172a; margin-top: 2px; }
     .data-unit { font-size: 0.7rem; color: #64748b; font-weight: normal; margin-left: 2px; }
-
     .value-alert { color: #dc2626 !important; }
     .value-alert .data-unit { color: #dc2626 !important; }
 
@@ -62,7 +69,7 @@
     .section-sub { font-size: 0.76rem; font-weight: bold; color: #0f766e; margin: 10px 0 4px 0; }
     .note-box { text-align: left; background: #fffbeb; border: 1px solid #fde68a; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; white-space: pre-wrap; word-break: break-word; margin-top: 10px; }
 
-    .trend-card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .trend-card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
     .trend-title { font-size: 0.92rem; font-weight: bold; color: #0f172a; margin: 0 0 8px 0; }
     .trend-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: #475569; margin-bottom: 8px; }
     .trend-legend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -70,53 +77,51 @@
     #trendCanvas { width: 100%; height: 240px; display: block; border-radius: 8px; background: #f8fafc; }
     .trend-note { font-size: 0.72rem; color: #64748b; margin-top: 6px; }
 
+    .filter-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .filter-btn { flex: 1; padding: 8px 10px; border: 1px solid #cbd5e1; background: white; border-radius: 8px; font-size: 0.85rem; font-weight: bold; color: #475569; cursor: pointer; }
+    .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
     .history-item { background: white; border-radius: 10px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 6px solid #cbd5e1; cursor: pointer; }
     .history-item.stage-0 { border-left-color: #16a34a; }
     .history-item.stage-1 { border-left-color: #ca8a04; }
     .history-item.stage-2 { border-left-color: #ea580c; }
     .history-item.stage-3 { border-left-color: #dc2626; }
-    .history-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 6px; font-size: 0.9rem; gap: 8px; }
-    .history-meta { font-size: 0.84rem; color: #334155; line-height: 1.5; white-space: pre-line; word-break: break-word; }
+    .history-item.dm-item { border-left-color: #0284c7; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 6px; font-size: 0.88rem; gap: 8px; }
+    .history-meta { font-size: 0.83rem; color: #334155; line-height: 1.5; white-space: pre-line; word-break: break-word; }
     .history-alert { color: #dc2626; font-weight: bold; }
-    .history-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2e8f0; font-size: 0.84rem; color: #334155; white-space: pre-line; word-break: break-word; }
+    .history-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2e8f0; font-size: 0.83rem; color: #334155; white-space: pre-line; word-break: break-word; }
     .btn-del { background: none; border: none; color: #94a3b8; font-size: 0.8rem; cursor: pointer; padding: 0; flex-shrink: 0; }
 
     #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 12px; }
-    .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 0.96rem; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
     .btn-primary { background: var(--primary); color: white; }
     .btn-secondary { background: #e2e8f0; color: #1e293b; }
-    .btn-file { display: block; width: 100%; padding: 14px; border: 2px dashed #cbd5e1; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-bottom: 10px; background: #f8fafc; color: #475569; text-align: center; box-sizing: border-box; }
+    .btn-file { display: block; width: 100%; padding: 13px; border: 2px dashed #cbd5e1; border-radius: 10px; font-size: 0.96rem; font-weight: bold; cursor: pointer; margin-bottom: 10px; background: #f8fafc; color: #475569; text-align: center; }
 
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 10px 0; }
-    nav button { background: none; border: none; font-size: 0.85rem; font-weight: bold; color: #64748b; padding: 6px 12px; cursor: pointer; }
+    .demo-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .demo-btn { flex: 1; min-width: 110px; padding: 8px 10px; font-size: 0.78rem; font-weight: bold; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; }
+
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
+    nav button { background: none; border: none; font-size: 0.82rem; font-weight: bold; color: #64748b; padding: 6px 10px; cursor: pointer; }
     nav button.active { color: var(--primary); }
 
     .camera-error { font-size: 0.85rem; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px; margin-bottom: 12px; display: none; }
     .debug-box { font-size: 0.75rem; color: #94a3b8; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-top: 8px; word-break: break-all; }
     .success-toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #166534; color: white; padding: 12px 24px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; display: none; }
 
-    .help-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 2000; padding: 16px; overflow-y: auto; }
+    .help-overlay, .ref-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 2000; padding: 16px; overflow-y: auto; }
     .help-overlay.active { display: flex; align-items: flex-start; justify-content: center; }
-    .help-modal { background: white; width: 100%; max-width: 500px; border-radius: 16px; overflow: hidden; margin: 12px 0 32px 0; }
-    .help-modal-header { background: var(--primary); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; position: sticky; top: 0; z-index: 1; }
+    .ref-overlay.active { display: flex; align-items: center; justify-content: center; }
+    .help-modal, .ref-modal { background: white; width: 100%; max-width: 500px; border-radius: 16px; overflow: hidden; margin: 12px 0 32px 0; }
+    .ref-modal { max-width: 380px; margin: 0; }
+    .help-modal-header, .ref-modal-header { background: var(--primary); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
     .help-close-x { background: none; border: none; color: white; font-size: 1.4rem; cursor: pointer; min-width: 36px; min-height: 36px; }
-    .help-modal-body { padding: 16px; font-size: 0.95rem; line-height: 1.7; color: #334155; }
-    .help-intro { margin: 0 0 16px; }
-    .help-section { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .help-section h3 { color: #0f766e; font-size: 1rem; margin: 0 0 8px; }
-    .help-section p { margin: 6px 0; }
-    .help-section ol { margin: 6px 0; padding-left: 1.5em; }
-    .help-section li { margin-bottom: 6px; }
+    .help-modal-body, .ref-modal-body { padding: 16px; font-size: 0.92rem; line-height: 1.65; color: #334155; }
+    .help-section { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .help-section h3 { color: #0f766e; font-size: 0.95rem; margin: 0 0 6px; }
     .help-warning { background: #fffbeb; border-color: #fbbf24; }
     .help-warning h3 { color: #92400e; }
-    .help-modal-body .btn { margin-top: 8px; margin-bottom: 0; }
-
-    /* 基準値モーダル用 */
-    .ref-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 2500; padding: 16px; align-items: center; justify-content: center; }
-    .ref-overlay.active { display: flex; }
-    .ref-modal { background: white; width: 100%; max-width: 380px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-    .ref-modal-header { background: var(--primary); color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 1rem; }
-    .ref-modal-body { padding: 16px; font-size: 0.92rem; line-height: 1.6; color: #334155; }
     .ref-range-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 10px 12px; margin: 8px 0 12px; }
     .ref-range-label { font-size: 0.75rem; color: #0f766e; font-weight: bold; }
     .ref-range-val { font-size: 1.05rem; font-weight: bold; color: #115e59; margin-top: 2px; }
@@ -131,7 +136,9 @@
   </header>
 
   <div class="container">
+    <!-- 提示画面（ホーム） -->
     <div id="tab-home" class="tab-content active">
+      <div id="eyeAlertBanner"></div>
       <div id="pagerBar" class="pager-bar" style="display:none;">
         <button type="button" id="btnPrevRecord" class="pager-btn" onclick="stepRecord(1)">← 過去へ</button>
         <div id="pagerInfo" class="pager-info"></div>
@@ -151,8 +158,9 @@
       <button class="btn btn-primary" onclick="switchTab('scan')">＋ 新しいQRコードを読み取る</button>
     </div>
 
+    <!-- QR読取 -->
     <div id="tab-scan" class="tab-content">
-      <div style="text-align:center; margin-bottom:10px; font-weight:bold;">医療機関で提示されたQRコードを写してください</div>
+      <div style="text-align:center; margin-bottom:10px; font-weight:bold;">DM内科・眼科で提示されたQRコードを写してください</div>
       <div id="camera-error" class="camera-error"></div>
       <div id="reader"></div>
       <label class="btn-file">
@@ -161,25 +169,39 @@
       </label>
       <button class="btn btn-secondary" onclick="stopScanner(); switchTab('home');">キャンセル</button>
       <hr style="margin:20px 0; border:none; border-top:1px solid #cbd5e1;">
-      <div style="font-size:0.85rem; color:#64748b; margin-bottom:6px;">【テスト・手動用】QR文字列を貼り付け：</div>
-      <input type="text" id="manualInput" placeholder="DMNOTE|1|..." style="width:100%; padding:10px; box-sizing:border-box; margin-bottom:8px; border-radius:8px; border:1px solid #cbd5e1;">
+      <div style="font-size:0.85rem; color:#64748b; margin-bottom:6px;">【テスト・手動用】QR文字列を貼り付け（DMNOTE / DMRET 両対応）：</div>
+      <input type="text" id="manualInput" placeholder="DMNOTE|1|... または DMRET|3|..." style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid #cbd5e1;">
       <button class="btn btn-secondary" onclick="handleDecodedText(document.getElementById('manualInput').value)">手動で取り込む</button>
       <div id="debug-output" class="debug-box" style="display:none;"></div>
     </div>
 
+    <!-- 記録一覧 -->
     <div id="tab-history" class="tab-content">
       <h2 style="font-size:1.1rem; margin-top:0;">過去の記録（タップで提示画面に表示）</h2>
+      <div class="filter-row">
+        <button type="button" class="filter-btn active" data-filter="all" onclick="setHistoryFilter('all')">すべて</button>
+        <button type="button" class="filter-btn" data-filter="dm" onclick="setHistoryFilter('dm')">内科</button>
+        <button type="button" class="filter-btn" data-filter="eye" onclick="setHistoryFilter('eye')">眼科</button>
+      </div>
       <div id="historyList"></div>
     </div>
 
+    <!-- データ管理 -->
     <div id="tab-backup" class="tab-content">
       <h2 style="font-size:1.1rem; margin-top:0;">データ保存・引き継ぎ</h2>
-      <p style="font-size:0.9rem; color:#475569;">記録はこのスマートフォン内にのみ保存されています。</p>
+      <p style="font-size:0.9rem; color:#475569;">記録はこのスマートフォン内にのみ保存されています。機種変更時などはファイルに保存して引き継げます。</p>
       <button class="btn btn-primary" onclick="exportData()">履歴をファイルに保存（バックアップ）</button>
-      <label class="btn btn-secondary" style="display:block; text-align:center; box-sizing:border-box;">
+      <label class="btn btn-secondary" style="display:block; text-align:center;">
         ファイルから復元
         <input type="file" accept=".json" style="display:none;" onchange="importData(event)">
       </label>
+      <hr style="margin:20px 0; border:none; border-top:1px solid #cbd5e1;">
+      <div style="font-size:0.85rem; font-weight:bold; color:#475569; margin-bottom:6px;">動作確認用サンプル読込</div>
+      <div class="demo-row">
+        <button type="button" class="demo-btn" onclick="loadSample('overdue')">予定超過（4ヶ月）</button>
+        <button type="button" class="demo-btn" onclick="loadSample('noeye')">眼科未受診</button>
+        <button type="button" class="demo-btn" onclick="loadSample('ok')">フォロー良好</button>
+      </div>
     </div>
   </div>
 
@@ -202,64 +224,31 @@
     </div>
   </div>
 
+  <!-- HELPモーダル -->
   <div id="help-overlay" class="help-overlay" onclick="if(event.target===event.currentTarget)closeHelp()">
     <div class="help-modal">
       <div class="help-modal-header">
         <span>操作方法ガイド</span>
         <button type="button" class="help-close-x" onclick="closeHelp()">&times;</button>
       </div>
-        <div class="help-modal-body">
-          <p class="help-intro">この手帳は、医療機関で受け取った検査結果などをスマートフォンに保存し、診察時に見せたり、過去の記録を振り返ったりするためのものです。</p>
-
-          <section class="help-section">
-            <h3>① はじめに：QRコードで記録を追加</h3>
-            <ol>
-              <li>画面下の<strong>「QR読取」</strong>を押します。</li>
-              <li>医療機関で提示されたQRコードをカメラに映します。</li>
-              <li>読み取りが成功すると記録が保存され、<strong>「提示画面」</strong>に表示されます。</li>
-            </ol>
-            <p>カメラが使えない場合は、<strong>「写真からQRコードを読み取る」</strong>でQRコードの画像を選んでください。</p>
-          </section>
-
-          <section class="help-section">
-            <h3>② 提示画面：検査結果を見る</h3>
-            <p>保存した記録を表示する画面です。診察時には、この画面を医療スタッフに見せてください。</p>
-            <p>各検査項目の枠を<strong>タップすると、一般的な基準値（正常目安）</strong>が表示されます。</p>
-            <p><strong>空腹時血糖が140 mg/dL以上</strong>、<strong>HbA1cが8.0%以上</strong>の場合は赤文字で表示されます。</p>
-            <p>数値やステージの意味、治療の判断については担当の医療スタッフに確認してください。</p>
-          </section>
-
-          <section class="help-section">
-            <h3>③ 過去の記録を見る</h3>
-            <p>提示画面の<strong>「← 過去へ」「最新へ →」</strong>を押すと、表示する記録を切り替えられます。記録のカードを左右に指でスワイプしても切り替えられます。</p>
-            <p>画面下の<strong>「記録一覧」</strong>では、保存した記録を日付順に確認できます。見たい記録を押すと提示画面に表示されます。</p>
-            <p><strong>注意：</strong>「削除」を押して確定すると、その記録は一覧から削除されます。</p>
-          </section>
-
-          <section class="help-section">
-            <h3>④ グラフで変化を確認</h3>
-            <p>記録がたまると、体重・HbA1c・eGFRの変化をグラフで確認できます（同じ項目の数値が2回以上ある場合）。</p>
-            <p><strong>青：</strong>体重 <strong>赤：</strong>HbA1c（血糖管理の目安） <strong>緑：</strong>eGFR（腎機能の目安）</p>
-            <p>左側の目盛りは体重とeGFR、右側の目盛りはHbA1cに対応しています。数値の変化だけで病状を判断しないでください。</p>
-          </section>
-
-          <section class="help-section">
-            <h3>⑤ データの保存・機種変更</h3>
-            <ol>
-              <li>画面下の<strong>「データ管理」</strong>を開きます。</li>
-              <li><strong>「履歴をファイルに保存（バックアップ）」</strong>を押して、保存ファイルを大切に保管します。</li>
-              <li>機種変更後は新しい端末でこの手帳を開き、<strong>「ファイルから復元」</strong>で保存したファイルを選びます。</li>
-            </ol>
-            <p><strong>復元すると現在の記録が置き換わります。</strong>復元前に必要なデータをバックアップしてください。</p>
-          </section>
-
-          <section class="help-section help-warning">
-            <h3>大切なお知らせ</h3>
-            <p>記録はこの端末のブラウザ内に保存されます。ブラウザのデータ削除や端末の故障などで失われる場合があるため、<strong>定期的にバックアップ</strong>してください。</p>
-            <p>バックアップファイルには健康情報が含まれます。第三者に見られない場所で保管してください。</p>
-            <p>この手帳は記録を確認するためのもので、診断や治療の代わりにはなりません。</p>
-          </section>
-          <button type="button" class="btn btn-primary" onclick="closeHelp()">ガイドを閉じる</button>
+      <div class="help-modal-body">
+        <section class="help-section">
+          <h3>① QRコードで記録を追加</h3>
+          <p>「QR読取」からDM内科のQR（DMNOTE）と眼科のQR（DMRET）の両方を読み取ると、この手帳1つで統合管理できます。</p>
+        </section>
+        <section class="help-section">
+          <h3>② 眼科受診アラート（画面最上段）</h3>
+          <p>最新の眼科記録と今日の日付を自動で比較し、<strong>「眼科受診記録がありません」「眼科予定受診日を◯ヶ月過ぎています」</strong>などの警告を内科医に見やすい形で表示します。</p>
+        </section>
+        <section class="help-section">
+          <h3>③ 基準値と赤文字表示</h3>
+          <p>提示画面の「?」付きの枠をタップすると一般的な基準値が表示されます。空腹時血糖140以上、HbA1c 8.0%以上は赤文字で強調されます。</p>
+        </section>
+        <section class="help-section help-warning">
+          <h3>大切なお知らせ</h3>
+          <p>記録はこの端末のブラウザ内にのみ保存され、外部サーバーへは送信されません。定期的に「データ管理」からバックアップしてください。</p>
+        </section>
+        <button type="button" class="btn btn-primary" onclick="closeHelp()">ガイドを閉じる</button>
       </div>
     </div>
   </div>
@@ -272,136 +261,148 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'dm_note_records_v1';
-    const stageLabels = { 0: "異常なし", 1: "単純型", 2: "前増殖型", 3: "増殖型" };
+    const STORAGE_KEY = 'dm_integrated_records_v1';
+    const stageLabels = { 0: "異常なし", 1: "単純型糖尿病網膜症", 2: "増殖前糖尿病網膜症", 3: "増殖糖尿病網膜症" };
+    const stageShort = { 0: "異常なし", 1: "単純型", 2: "前増殖型", 3: "増殖型" };
+    const INTERVAL_DECODE = { "2w": "2週間", "1m": "1ヶ月", "2m": "2ヶ月", "3m": "3ヶ月", "4m": "4ヶ月", "6m": "6ヶ月", "1y": "1年", "as": "随時" };
+    const INTERVAL_TO_CODE = { "2週間": "2w", "1ヶ月": "1m", "2ヶ月": "2m", "3ヶ月": "3m", "4ヶ月": "4m", "6ヶ月": "6m", "1年": "1y", "随時": "as" };
     const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+
     let html5QrCode = null;
     let currentIndex = 0;
+    let historyFilter = 'all';
 
-    // 検査項目の一般的な基準値・解説
     const REFERENCE_RANGES = {
-      bp: {
-        title: '血圧',
-        range: '120 / 80 mmHg 未満（正常血圧）',
-        desc: '診察室血圧では 140/90 mmHg 以上が高血圧の目安とされます。糖尿病がある場合の降圧目標は 130/80 mmHg 未満が一般的です。'
-      },
-      bg_fasting: {
-        title: '血糖値（空腹時）',
-        range: '70 〜 109 mg/dL',
-        desc: '110〜125 mg/dL は境界型、126 mg/dL 以上は糖尿病型とされます。この手帳では 140 mg/dL 以上を赤文字で表示します。'
-      },
-      bg_post: {
-        title: '血糖値（食後）',
-        range: '140 mg/dL 未満（食後2時間）',
-        desc: '食後は血糖値が上がりますが、通常は2時間後に 140 mg/dL 未満に戻ります。糖尿病治療中は個別の目標値を確認してください。'
-      },
-      a1c: {
-        title: 'HbA1c（NGSP）',
-        range: '4.6 〜 6.2 %',
-        desc: '過去1〜2か月間の平均的な血糖状態を反映します。合併症予防の一般的な目標は 7.0% 未満です。この手帳では 8.0% 以上を赤文字で表示します。'
-      },
-      ast: {
-        title: 'AST（GOT）',
-        range: '13 〜 30 U/L',
-        desc: '主に肝臓や筋肉・心臓の細胞に含まれる酵素です。肝機能障害や脂肪肝などで上昇することがあります。'
-      },
-      alt: {
-        title: 'ALT（GPT）',
-        range: '男性 10〜42 / 女性 7〜23 U/L',
-        desc: '主に肝臓に含まれる酵素で、脂肪肝や薬剤性肝障害、ウイルス性肝炎などの目安になります。'
-      },
-      ggtp: {
-        title: 'γ-GTP',
-        range: '男性 13〜64 / 女性 9〜32 U/L',
-        desc: '胆道系や肝臓の酵素です。アルコールの摂取や脂肪肝、胆汁の流れの滞りなどで高くなります。'
-      },
-      ldl: {
-        title: 'LDLコレステロール（悪玉）',
-        range: '60 〜 119 mg/dL',
-        desc: '動脈硬化を進める原因となる脂質です。糖尿病がある場合は 120 mg/dL 未満（状況により 100 または 70 未満）が目標とされることが多いです。'
-      },
-      hdl: {
-        title: 'HDLコレステロール（善玉）',
-        range: '40 mg/dL 以上',
-        desc: '余分なコレステロールを回収する働きがあります。40 mg/dL 未満は低い状態（低HDLコレステロール血症）とされます。'
-      },
-      tg: {
-        title: '中性脂肪（トリグリセリド）',
-        range: '30 〜 149 mg/dL（空腹時）',
-        desc: '食後に上がりやすいため空腹時の採血で評価します。高値が続くと動脈硬化や膵炎のリスクが高まります。'
-      },
-      egfr: {
-        title: 'eGFR（推算糸球体濾過量）',
-        range: '60 mL/分/1.73m² 以上',
-        desc: '腎臓のろ過機能の目安です。60未満が3か月以上続く場合は慢性腎臓病（CKD）が疑われます。'
-      },
-      cr: {
-        title: 'Cr（クレアチニン）',
-        range: '男性 0.65〜1.07 / 女性 0.46〜0.79 mg/dL',
-        desc: '筋肉から出る老廃物で、腎臓から排泄されます。腎機能が低下すると血液中の値が上がります。'
-      },
-      ualb: {
-        title: '尿アルブミン（Cr補正）',
-        range: '30 mg/gCr 未満',
-        desc: '糖尿病腎症の早期発見に役立ちます。30〜299 は微量アルブミン尿、300 以上は顕性アルブミン尿の目安です。'
-      },
-      up: {
-        title: '尿蛋白',
-        range: '（−）陰性',
-        desc: '尿に漏れ出るたんぱく質を調べる検査です。（＋）以上が続く場合は腎臓への負担がないか詳しく調べます。'
-      },
-      stage: {
-        title: '糖尿病網膜症ステージ',
-        range: '異常なし',
-        desc: '眼の奥（網膜）の血管の状態を示します。自覚症状がなくても進行することがあるため、定期的な眼科受診が大切です。'
-      }
+      bp: { title: '血圧', range: '120 / 80 mmHg 未満（正常血圧）', desc: '診察室血圧では 140/90 mmHg 以上が高血圧の目安です。糖尿病がある場合の降圧目標は 130/80 mmHg 未満が一般的です。' },
+      bg_fasting: { title: '血糖値（空腹時）', range: '70 〜 109 mg/dL', desc: '110〜125 mg/dL は境界型、126 mg/dL 以上は糖尿病型とされます。この手帳では 140 mg/dL 以上を赤文字で表示します。' },
+      bg_post: { title: '血糖値（食後）', range: '140 mg/dL 未満（食後2時間）', desc: '食後は血糖値が上がりますが、通常は2時間後に 140 mg/dL 未満に戻ります。糖尿病治療中は個別の目標値を確認してください。' },
+      a1c: { title: 'HbA1c（NGSP）', range: '4.6 〜 6.2 %', desc: '過去1〜2か月間の平均的な血糖状態を反映します。合併症予防の一般的な目標は 7.0% 未満です。この手帳では 8.0% 以上を赤文字で表示します。' },
+      ast: { title: 'AST（GOT）', range: '13 〜 30 U/L', desc: '主に肝臓や筋肉・心臓の細胞に含まれる酵素です。肝機能障害や脂肪肝などで上昇することがあります。' },
+      alt: { title: 'ALT（GPT）', range: '男性 10〜42 / 女性 7〜23 U/L', desc: '主に肝臓に含まれる酵素で、脂肪肝や薬剤性肝障害などの目安になります。' },
+      ggtp: { title: 'γ-GTP', range: '男性 13〜64 / 女性 9〜32 U/L', desc: '胆道系や肝臓の酵素です。アルコール摂取や脂肪肝などで高くなります。' },
+      ldl: { title: 'LDLコレステロール', range: '60 〜 119 mg/dL', desc: '糖尿病がある場合は 120 mg/dL 未満（状況により 100 または 70 未満）が目標とされることが多いです。' },
+      hdl: { title: 'HDLコレステロール', range: '40 mg/dL 以上', desc: '余分なコレステロールを回収する働きがあります。40 mg/dL 未満は低値とされます。' },
+      tg: { title: '中性脂肪（TG）', range: '30 〜 149 mg/dL（空腹時）', desc: '食後に上がりやすいため空腹時の採血で評価します。' },
+      egfr: { title: 'eGFR', range: '60 mL/分/1.73m² 以上', desc: '腎臓のろ過機能の目安です。60未満が3か月以上続く場合は慢性腎臓病（CKD）が疑われます。' },
+      cr: { title: 'Cr（クレアチニン）', range: '男性 0.65〜1.07 / 女性 0.46〜0.79 mg/dL', desc: '腎機能が低下すると血液中の値が上がります。' },
+      ualb: { title: '尿アルブミン（Cr補正）', range: '30 mg/gCr 未満', desc: '30〜299 は微量アルブミン尿、300 以上は顕性アルブミン尿の目安です。' },
+      up: { title: '尿蛋白', range: '（−）陰性', desc: '（＋）以上が続く場合は腎臓への負担がないか詳しく調べます。' },
+      stage: { title: '糖尿病網膜症ステージ', range: '異常なし', desc: '自覚症状がなくても進行することがあるため、定期的な眼科受診が大切です。' }
     };
 
     function openRefModal(key) {
-      const info = REFERENCE_RANGES[key];
-      if (!info) return;
+      const info = REFERENCE_RANGES[key]; if (!info) return;
       document.getElementById('refTitle').textContent = info.title;
       document.getElementById('refRange').textContent = info.range;
       document.getElementById('refDesc').textContent = info.desc;
       document.getElementById('ref-overlay').classList.add('active');
     }
-    function closeRefModal() {
-      document.getElementById('ref-overlay').classList.remove('active');
-    }
-
+    function closeRefModal() { document.getElementById('ref-overlay').classList.remove('active'); }
     function openHelp() { document.getElementById('help-overlay').classList.add('active'); }
     function closeHelp() { document.getElementById('help-overlay').classList.remove('active'); }
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
     function unescapeNewlines(str) { return String(str || "").replace(/\r\n|\r/g, "\n").replace(/\\(r\n|r|n|\\)/g, (m, t) => t === "\\" ? "\\" : "\n"); }
 
-    function isFastingBg(bgt) {
-      const t = String(bgt || '').trim();
-      return t === '' || t.includes('空腹');
-    }
+    function isFastingBg(bgt) { const t = String(bgt || '').trim(); return t === '' || t.includes('空腹'); }
+    function isBgAlert(r) { if (!isFastingBg(r.bgt)) return false; const v = parseFloat(r.bg); return !Number.isNaN(v) && v >= 140; }
+    function isA1cAlert(r) { const v = parseFloat(r.a1c); return !Number.isNaN(v) && v >= 8.0; }
 
-    function isBgAlert(r) {
-      if (!isFastingBg(r.bgt)) return false;
-      const v = parseFloat(r.bg);
-      return !Number.isNaN(v) && v >= 140;
-    }
-
-    function isA1cAlert(r) {
-      const v = parseFloat(r.a1c);
-      return !Number.isNaN(v) && v >= 8.0;
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return null;
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const dt = new Date(dateStr);
+      return isNaN(dt) ? null : dt;
     }
 
     function formatJapaneseDateWithWeekday(dateStr) {
-      if (!dateStr) return '';
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
-      if (!m) return dateStr;
-      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
-      const dt = new Date(y, mo - 1, d);
-      if (isNaN(dt)) return dateStr;
-      return `${y}年${mo}月${d}日(${weekdays[dt.getDay()]})`;
+      const dt = parseLocalDate(dateStr);
+      if (!dt) return dateStr || '';
+      return `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日(${weekdays[dt.getDay()]})`;
+    }
+
+    function calcNextVisitDateObj(dateStr, intervalCodeOrLabel) {
+      const code = INTERVAL_DECODE[intervalCodeOrLabel] ? intervalCodeOrLabel : (INTERVAL_TO_CODE[intervalCodeOrLabel] || intervalCodeOrLabel);
+      if (!dateStr || !code || code === 'as') return null;
+      const date = parseLocalDate(dateStr); if (!date) return null;
+      switch (code) {
+        case '2w': date.setDate(date.getDate() + 14); break;
+        case '1m': date.setMonth(date.getMonth() + 1); break;
+        case '2m': date.setMonth(date.getMonth() + 2); break;
+        case '3m': date.setMonth(date.getMonth() + 3); break;
+        case '4m': date.setMonth(date.getMonth() + 4); break;
+        case '6m': date.setMonth(date.getMonth() + 6); break;
+        case '1y': date.setFullYear(date.getFullYear() + 1); break;
+        default: return null;
+      }
+      return date;
     }
 
     function loadRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
     function saveRecords(records) { records.sort((a, b) => (b.d || '').localeCompare(a.d || '')); localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+
+    function monthsDiff(fromDate, toDate) {
+      const years = toDate.getFullYear() - fromDate.getFullYear();
+      const months = toDate.getMonth() - fromDate.getMonth();
+      const total = years * 12 + months;
+      return toDate.getDate() < fromDate.getDate() ? Math.max(0, total - 1) : Math.max(0, total);
+    }
+
+    // 眼科受診状況のアラートバナー描画（内科医に一目で伝える）
+    function renderEyeAlertBanner(records) {
+      const el = document.getElementById('eyeAlertBanner');
+      const eyeRecords = records.filter(r => r.type === 'DMRET').sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+      if (eyeRecords.length === 0) {
+        el.innerHTML = `
+          <div class="eye-alert danger">
+            <div class="eye-alert-title">🔴 眼科受診記録がありません</div>
+            <div class="eye-alert-sub">糖尿病網膜症のチェックが確認できていません。眼科受診をおすすめください。</div>
+          </div>`;
+        return;
+      }
+      const latestEye = eyeRecords[0];
+      const nextDt = calcNextVisitDateObj(latestEye.d, latestEye.ic || latestEye.i);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const lastDt = parseLocalDate(latestEye.d);
+      const stageText = stageShort[latestEye.s] || '不明';
+
+      if (!nextDt) {
+        el.innerHTML = `
+          <div class="eye-alert ok">
+            <div class="eye-alert-title">🟢 眼科受診歴あり（次回：随時）</div>
+            <div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 網膜症：${escapeHtml(stageText)}</div>
+          </div>`;
+        return;
+      }
+
+      const nextStr = `${nextDt.getFullYear()}/${String(nextDt.getMonth() + 1).padStart(2, '0')}/${String(nextDt.getDate()).padStart(2, '0')}`;
+      const diffDays = Math.floor((today - nextDt) / (1000 * 60 * 60 * 24));
+
+      if (diffDays > 0) {
+        const overMonths = monthsDiff(nextDt, today);
+        const severe = overMonths >= 3 || ((latestEye.s === 2 || latestEye.s === 3) && overMonths >= 1);
+        const cls = severe ? 'danger' : 'warn';
+        const icon = severe ? '🔴' : '🟠';
+        const overText = overMonths >= 1 ? `${overMonths}ヶ月` : `${diffDays}日`;
+        el.innerHTML = `
+          <div class="eye-alert ${cls}">
+            <div class="eye-alert-title">${icon} 眼科予定受診日を ${overText} 過ぎています</div>
+            <div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 予定：${nextStr}頃 ／ 網膜症：${escapeHtml(stageText)}</div>
+          </div>`;
+      } else if (diffDays >= -30) {
+        el.innerHTML = `
+          <div class="eye-alert soon">
+            <div class="eye-alert-title">🟡 まもなく眼科受診予定時期です（${nextStr}頃）</div>
+            <div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)} ／ 網膜症：${escapeHtml(stageText)} ／ 次回予約をご確認ください。</div>
+          </div>`;
+      } else {
+        el.innerHTML = `
+          <div class="eye-alert ok">
+            <div class="eye-alert-title">🟢 眼科フォロー中（次回：${nextStr}頃）</div>
+            <div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 網膜症：${escapeHtml(stageText)}</div>
+          </div>`;
+      }
+    }
 
     function cell(label, value, unit = '', extraClass = '', refKey = '', isAlert = false) {
       if (value === undefined || value === null || String(value).trim() === '') return '';
@@ -414,21 +415,20 @@
 
     function renderTrendChart(records) {
       const card = document.getElementById('trendCard');
-      const sorted = [...records].filter(r => r.d).sort((a, b) => a.d.localeCompare(b.d)).slice(-10);
+      const dmRecords = records.filter(r => r.type === 'DMNOTE' && r.d).sort((a, b) => a.d.localeCompare(b.d)).slice(-10);
       const seriesDefs = [
         { key: 'w', label: '体重', unit: 'kg', color: '#2563eb', axis: 'left' },
         { key: 'egfr', label: 'eGFR', unit: '', color: '#0f766e', axis: 'left' },
         { key: 'a1c', label: 'HbA1c', unit: '%', color: '#dc2626', axis: 'right' }
       ];
-      const hasAny = seriesDefs.some(s => sorted.filter(r => !Number.isNaN(parseFloat(r[s.key]))).length >= 2);
+      const hasAny = seriesDefs.some(s => dmRecords.filter(r => !Number.isNaN(parseFloat(r[s.key]))).length >= 2);
       if (!hasAny) { card.style.display = 'none'; return; }
       card.style.display = 'block';
 
       const canvas = document.getElementById('trendCanvas');
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(300, rect.width || 460);
-      const h = 240;
+      const w = Math.max(300, rect.width || 460), h = 240;
       canvas.width = w * dpr; canvas.height = h * dpr;
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
@@ -436,79 +436,58 @@
 
       const padL = 42, padR = 40, padT = 16, padB = 34;
       const plotW = w - padL - padR, plotH = h - padT - padB;
-
-      const leftVals = sorted.flatMap(r => [parseFloat(r.w), parseFloat(r.egfr)]).filter(v => !Number.isNaN(v));
-      const leftMin = Math.floor((Math.min(...leftVals) - 2) / 5) * 5;
-      const leftMax = Math.ceil((Math.max(...leftVals) + 2) / 5) * 5;
+      const leftVals = dmRecords.flatMap(r => [parseFloat(r.w), parseFloat(r.egfr)]).filter(v => !Number.isNaN(v));
+      const leftMin = leftVals.length ? Math.floor((Math.min(...leftVals) - 2) / 5) * 5 : 40;
+      const leftMax = leftVals.length ? Math.ceil((Math.max(...leftVals) + 2) / 5) * 5 : 100;
       const leftSpan = (leftMax - leftMin) || 1;
 
-      const a1cVals = sorted.map(r => parseFloat(r.a1c)).filter(v => !Number.isNaN(v));
+      const a1cVals = dmRecords.map(r => parseFloat(r.a1c)).filter(v => !Number.isNaN(v));
       const rightMin = a1cVals.length ? Math.max(0, Math.floor((Math.min(...a1cVals) - 0.5) * 2) / 2) : 4;
       const rightMax = a1cVals.length ? Math.ceil((Math.max(...a1cVals) + 0.5) * 2) / 2 : 10;
       const rightSpan = (rightMax - rightMin) || 1;
 
       ctx.font = '10px sans-serif';
       for (let g = 0; g <= 4; g++) {
-        const ratio = g / 4;
-        const y = padT + plotH * ratio;
+        const ratio = g / 4, y = padT + plotH * ratio;
         ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-
-        const lTick = (leftMax - leftSpan * ratio).toFixed(0);
         ctx.fillStyle = '#334155'; ctx.textAlign = 'right';
-        ctx.fillText(lTick, padL - 6, y + 3);
-
-        const rTick = (rightMax - rightSpan * ratio).toFixed(1);
+        ctx.fillText((leftMax - leftSpan * ratio).toFixed(0), padL - 6, y + 3);
         ctx.fillStyle = '#dc2626'; ctx.textAlign = 'left';
-        ctx.fillText(rTick, w - padR + 6, y + 3);
+        ctx.fillText((rightMax - rightSpan * ratio).toFixed(1), w - padR + 6, y + 3);
       }
 
-      const n = sorted.length;
+      const n = dmRecords.length;
       const xAt = idx => n === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (n - 1);
-
       ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
-      sorted.forEach((r, idx) => {
-        if (n <= 6 || idx % 2 === 0 || idx === n - 1) {
-          ctx.fillText(r.d.slice(5), xAt(idx), h - 10);
-        }
-      });
+      dmRecords.forEach((r, idx) => { if (n <= 6 || idx % 2 === 0 || idx === n - 1) ctx.fillText(r.d.slice(5), xAt(idx), h - 10); });
 
       const summaries = [];
       seriesDefs.forEach(def => {
-        const pts = sorted.map((r, idx) => ({ idx, val: parseFloat(r[def.key]) })).filter(p => !Number.isNaN(p.val));
+        const pts = dmRecords.map((r, idx) => ({ idx, val: parseFloat(r[def.key]) })).filter(p => !Number.isNaN(p.val));
         if (pts.length === 0) return;
         const yOf = val => def.axis === 'right'
           ? padT + plotH - ((val - rightMin) / rightSpan) * plotH
           : padT + plotH - ((val - leftMin) / leftSpan) * plotH;
-
         ctx.strokeStyle = def.color; ctx.lineWidth = 2.2;
         ctx.beginPath();
         pts.forEach((p, i) => { const x = xAt(p.idx), y = yOf(p.val); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
-
         ctx.fillStyle = def.color;
         pts.forEach(p => { ctx.beginPath(); ctx.arc(xAt(p.idx), yOf(p.val), 3.2, 0, Math.PI * 2); ctx.fill(); });
-
-        const latest = pts[pts.length - 1].val;
-        summaries.push(`${def.label}: 最新 ${latest}${def.unit}`);
+        summaries.push(`${def.label}: 最新 ${pts[pts.length - 1].val}${def.unit}`);
       });
-
       document.getElementById('trendSummary').textContent = `左軸: 体重/eGFR (${leftMin}〜${leftMax}) ／ 右軸: HbA1c (${rightMin.toFixed(1)}〜${rightMax.toFixed(1)}%) ／ ` + summaries.join('・');
     }
 
     function bindSwipe(el) {
       let startX = 0, startY = 0;
-      el.addEventListener('touchstart', e => {
-        const t = e.touches[0];
-        startX = t.clientX; startY = t.clientY;
-      }, { passive: true });
+      el.addEventListener('touchstart', e => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
       el.addEventListener('touchend', e => {
-        const t = e.changedTouches[0];
-        const dx = t.clientX - startX;
-        const dy = t.clientY - startY;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-          if (dx < 0) stepRecord(1);
-          else stepRecord(-1);
+          if (dx < 0) stepRecord(1); else stepRecord(-1);
         }
       }, { passive: true });
     }
@@ -524,16 +503,17 @@
 
     function renderHome() {
       const records = loadRecords();
+      renderEyeAlertBanner(records);
+
       const container = document.getElementById('latestView');
       const pager = document.getElementById('pagerBar');
       if (records.length === 0) {
         pager.style.display = 'none';
-        container.innerHTML = `<div class="status-card" style="text-align:center;"><p style="color:#64748b;">まだ記録がありません。<br>下のボタンからQRコードを読み取ってください。</p></div>`;
+        container.innerHTML = `<div class="status-card" style="text-align:center;"><p style="color:#64748b;">まだ記録がありません。<br>下のボタンから内科・眼科のQRコードを読み取ってください。</p></div>`;
         document.getElementById('trendCard').style.display = 'none';
         return;
       }
-      if (currentIndex >= records.length) currentIndex = 0;
-      if (currentIndex < 0) currentIndex = 0;
+      if (currentIndex >= records.length || currentIndex < 0) currentIndex = 0;
 
       pager.style.display = 'flex';
       document.getElementById('btnPrevRecord').disabled = currentIndex >= records.length - 1;
@@ -541,81 +521,103 @@
       document.getElementById('pagerInfo').textContent = `${currentIndex === 0 ? '最新' : '過去'} (${currentIndex + 1} / ${records.length}件)  スワイプ可`;
 
       const r = records[currentIndex];
-      const stageNum = typeof r.s === 'number' ? r.s : 0;
       const noteText = r.n ? unescapeNewlines(r.n) : '';
 
-      const bgRefKey = isFastingBg(r.bgt) ? 'bg_fasting' : 'bg_post';
+      if (r.type === 'DMRET') {
+        const nextDt = calcNextVisitDateObj(r.d, r.ic || r.i);
+        const nextStr = nextDt ? `${nextDt.getFullYear()}年${nextDt.getMonth() + 1}月頃` : '';
+        container.innerHTML = `
+          <div id="activeCard" class="status-card stage-${escapeHtml(r.s ?? 0)}">
+            <div class="card-top">
+              <span class="card-date">${escapeHtml(formatJapaneseDateWithWeekday(r.d))}</span>
+              <div class="badge-row">
+                <span class="card-type-badge eye">眼科</span>
+                ${r.h ? `<span class="card-hospital">${escapeHtml(r.h)}</span>` : ''}
+              </div>
+            </div>
+            <div class="section-sub">糖尿病網膜症ステージ</div>
+            <div class="data-grid">
+              ${cell('ステージ', stageLabels[r.s] || '不明', '', 'full stage-cell', 'stage')}
+              ${cell('受診間隔', r.i || '-', '')}
+              ${cell('次回受診目安', nextStr || '随時', '')}
+            </div>
+            ${noteText ? `<div class="note-box"><strong>眼科備考：</strong>\n${escapeHtml(noteText)}</div>` : ''}
+          </div>`;
+      } else {
+        const bgRefKey = isFastingBg(r.bgt) ? 'bg_fasting' : 'bg_post';
+        const vitalsHtml = [cell('体重', r.w, 'kg'), cell('血圧', r.bp, 'mmHg', '', 'bp')].join('');
+        const bgHtml = [cell(`血糖(${r.bgt || '空腹時'})`, r.bg, 'mg/dL', '', bgRefKey, isBgAlert(r)), cell('HbA1c', r.a1c, '%', '', 'a1c', isA1cAlert(r))].join('');
+        const liverHtml = [cell('AST', r.ast, 'U/L', '', 'ast'), cell('ALT', r.alt, 'U/L', '', 'alt'), cell('γ-GTP', r.ggtp, 'U/L', '', 'ggtp')].join('');
+        const lipidHtml = [cell('LDL', r.ldl, 'mg/dL', '', 'ldl'), cell('HDL', r.hdl, 'mg/dL', '', 'hdl'), cell('中性脂肪', r.tg, 'mg/dL', '', 'tg')].join('');
+        const kidneyHtml = [cell('eGFR', r.egfr, '', '', 'egfr'), cell('Cr', r.cr, 'mg/dL', '', 'cr'), cell('尿アルブミン', r.ualb, 'mg/gCr', '', 'ualb'), cell('尿蛋白', r.up, '', '', 'up')].join('');
+        const stageHtml = (typeof r.s === 'number') ? cell('網膜症ステージ(内科記録)', stageShort[r.s] || '不明', '', 'full stage-cell', 'stage') : '';
 
-      const vitalsHtml = [
-        cell('体重', r.w, 'kg'),
-        cell('血圧', r.bp, 'mmHg', '', 'bp')
-      ].join('');
-      const bgHtml = [
-        cell(`血糖(${r.bgt || '空腹時'})`, r.bg, 'mg/dL', '', bgRefKey, isBgAlert(r)),
-        cell('HbA1c', r.a1c, '%', '', 'a1c', isA1cAlert(r))
-      ].join('');
-      const liverHtml = [
-        cell('AST', r.ast, 'U/L', '', 'ast'),
-        cell('ALT', r.alt, 'U/L', '', 'alt'),
-        cell('γ-GTP', r.ggtp, 'U/L', '', 'ggtp')
-      ].join('');
-      const lipidHtml = [
-        cell('LDL', r.ldl, 'mg/dL', '', 'ldl'),
-        cell('HDL', r.hdl, 'mg/dL', '', 'hdl'),
-        cell('中性脂肪', r.tg, 'mg/dL', '', 'tg')
-      ].join('');
-      const kidneyHtml = [
-        cell('eGFR', r.egfr, '', '', 'egfr'),
-        cell('Cr', r.cr, 'mg/dL', '', 'cr'),
-        cell('尿アルブミン', r.ualb, 'mg/gCr', '', 'ualb'),
-        cell('尿蛋白', r.up, '', '', 'up')
-      ].join('');
-      const stageHtml = cell('糖尿病網膜症ステージ', stageLabels[stageNum] || '不明', '', 'full stage-cell', 'stage');
-
-      container.innerHTML = `
-        <div id="activeCard" class="status-card stage-${escapeHtml(stageNum)}">
-          <div class="card-top">
-            <span class="card-date">${escapeHtml(formatJapaneseDateWithWeekday(r.d))}</span>
-            ${r.h ? `<span class="card-hospital">${escapeHtml(r.h)}</span>` : ''}
-          </div>
-          <div class="tap-hint">「?」付きの項目をタップすると正常値の目安を表示</div>
-          ${vitalsHtml ? `<div class="data-grid">${vitalsHtml}</div>` : ''}
-          ${bgHtml ? `<div class="section-sub">血糖コントロール</div><div class="data-grid">${bgHtml}</div>` : ''}
-          ${liverHtml ? `<div class="section-sub">肝機能</div><div class="data-grid three">${liverHtml}</div>` : ''}
-          ${lipidHtml ? `<div class="section-sub">脂質</div><div class="data-grid three">${lipidHtml}</div>` : ''}
-          ${kidneyHtml ? `<div class="section-sub">腎機能・尿検査</div><div class="data-grid">${kidneyHtml}</div>` : ''}
-          <div class="section-sub">糖尿病網膜症ステージ</div>
-          <div class="data-grid">${stageHtml}</div>
-          ${noteText ? `<div class="note-box"><strong>治療・指導のポイント：</strong>\n${escapeHtml(noteText)}</div>` : ''}
-        </div>`;
+        container.innerHTML = `
+          <div id="activeCard" class="status-card dm-card stage-${escapeHtml(r.s ?? 0)}">
+            <div class="card-top">
+              <span class="card-date">${escapeHtml(formatJapaneseDateWithWeekday(r.d))}</span>
+              <div class="badge-row">
+                <span class="card-type-badge dm">DM内科</span>
+                ${r.h ? `<span class="card-hospital">${escapeHtml(r.h)}</span>` : ''}
+              </div>
+            </div>
+            <div class="tap-hint">「?」付きの項目をタップすると正常値の目安を表示</div>
+            ${vitalsHtml ? `<div class="data-grid">${vitalsHtml}</div>` : ''}
+            ${bgHtml ? `<div class="section-sub">血糖コントロール</div><div class="data-grid">${bgHtml}</div>` : ''}
+            ${liverHtml ? `<div class="section-sub">肝機能</div><div class="data-grid three">${liverHtml}</div>` : ''}
+            ${lipidHtml ? `<div class="section-sub">脂質</div><div class="data-grid three">${lipidHtml}</div>` : ''}
+            ${kidneyHtml ? `<div class="section-sub">腎機能・尿検査</div><div class="data-grid">${kidneyHtml}</div>` : ''}
+            ${stageHtml ? `<div class="section-sub">糖尿病網膜症</div><div class="data-grid">${stageHtml}</div>` : ''}
+            ${noteText ? `<div class="note-box"><strong>治療・指導のポイント：</strong>\n${escapeHtml(noteText)}</div>` : ''}
+          </div>`;
+      }
 
       bindSwipe(document.getElementById('activeCard'));
       renderTrendChart(records);
     }
 
+    function setHistoryFilter(f) {
+      historyFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+      renderHistory();
+    }
+
     function renderHistory() {
       const records = loadRecords();
+      const filtered = records.map((r, idx) => ({ r, idx })).filter(({ r }) => {
+        if (historyFilter === 'dm') return r.type === 'DMNOTE';
+        if (historyFilter === 'eye') return r.type === 'DMRET';
+        return true;
+      });
       const container = document.getElementById('historyList');
-      if (records.length === 0) { container.innerHTML = '<p style="color:#64748b;">履歴はありません。</p>'; return; }
-      container.innerHTML = records.map((r, idx) => {
+      if (filtered.length === 0) { container.innerHTML = '<p style="color:#64748b;">該当する履歴はありません。</p>'; return; }
+      container.innerHTML = filtered.map(({ r, idx }) => {
+        const noteText = r.n ? unescapeNewlines(r.n) : '';
+        if (r.type === 'DMRET') {
+          const nextDt = calcNextVisitDateObj(r.d, r.ic || r.i);
+          const nextStr = nextDt ? `${nextDt.getFullYear()}年${nextDt.getMonth() + 1}月頃` : '随時';
+          return `
+            <div class="history-item stage-${escapeHtml(r.s ?? 0)}" onclick="openInHome(${idx})">
+              <div class="history-header">
+                <span><span class="card-type-badge eye" style="margin-right:6px;">眼科</span>${escapeHtml(formatJapaneseDateWithWeekday(r.d))}${r.h ? ' ｜ ' + escapeHtml(r.h) : ''}</span>
+                <button class="btn-del" onclick="event.stopPropagation(); deleteRecord(${idx})">削除</button>
+              </div>
+              <div class="history-meta">網膜症：${escapeHtml(stageLabels[r.s] || '不明')}\n受診間隔：${escapeHtml(r.i || '-')} ｜ 次回目安：${escapeHtml(nextStr)}</div>
+              ${noteText ? `<div class="history-note"><strong>備考：</strong>\n${escapeHtml(noteText)}</div>` : ''}
+            </div>`;
+        }
         const lines = [];
         if (r.w || r.bp) lines.push(`体重 ${escapeHtml(r.w || '-')}kg ／ 血圧 ${escapeHtml(r.bp || '-')}mmHg`);
         if (r.bg || r.a1c) {
-          const bgText = escapeHtml(r.bg || '-');
-          const bgHtml = isBgAlert(r) ? `<span class="history-alert">${bgText}</span>` : bgText;
-          const a1cText = escapeHtml(r.a1c || '-');
-          const a1cHtml = isA1cAlert(r) ? `<span class="history-alert">${a1cText}</span>` : a1cText;
+          const bgHtml = isBgAlert(r) ? `<span class="history-alert">${escapeHtml(r.bg || '-')}</span>` : escapeHtml(r.bg || '-');
+          const a1cHtml = isA1cAlert(r) ? `<span class="history-alert">${escapeHtml(r.a1c || '-')}</span>` : escapeHtml(r.a1c || '-');
           lines.push(`血糖(${escapeHtml(r.bgt || '空腹時')}) ${bgHtml} ／ HbA1c ${a1cHtml}%`);
         }
-        if (r.ast || r.alt || r.ggtp) lines.push(`AST ${escapeHtml(r.ast || '-')} / ALT ${escapeHtml(r.alt || '-')} / γ-GTP ${escapeHtml(r.ggtp || '-')}`);
-        if (r.ldl || r.hdl || r.tg) lines.push(`LDL ${escapeHtml(r.ldl || '-')} / HDL ${escapeHtml(r.hdl || '-')} / TG ${escapeHtml(r.tg || '-')}`);
         if (r.egfr || r.cr || r.ualb || r.up) lines.push(`eGFR ${escapeHtml(r.egfr || '-')} / Cr ${escapeHtml(r.cr || '-')} / uAlb ${escapeHtml(r.ualb || '-')} / 尿蛋白 ${escapeHtml(r.up || '-')}`);
-        lines.push(`網膜症：${escapeHtml(stageLabels[r.s] || '不明')}`);
-        const noteText = r.n ? unescapeNewlines(r.n) : '';
         return `
-          <div class="history-item stage-${escapeHtml(r.s ?? 0)}" onclick="openInHome(${idx})">
+          <div class="history-item dm-item" onclick="openInHome(${idx})">
             <div class="history-header">
-              <span>${escapeHtml(formatJapaneseDateWithWeekday(r.d))}${r.h ? ' ｜ ' + escapeHtml(r.h) : ''}</span>
+              <span><span class="card-type-badge dm" style="margin-right:6px;">内科</span>${escapeHtml(formatJapaneseDateWithWeekday(r.d))}${r.h ? ' ｜ ' + escapeHtml(r.h) : ''}</span>
               <button class="btn-del" onclick="event.stopPropagation(); deleteRecord(${idx})">削除</button>
             </div>
             <div class="history-meta">${lines.join('\n')}</div>
@@ -624,11 +626,7 @@
       }).join('');
     }
 
-    function openInHome(idx) {
-      currentIndex = idx;
-      switchTab('home');
-    }
-
+    function openInHome(idx) { currentIndex = idx; switchTab('home'); }
     function deleteRecord(index) {
       if (!confirm('この記録を削除しますか？')) return;
       const records = loadRecords(); records.splice(index, 1); saveRecords(records);
@@ -651,14 +649,14 @@
         w: p[4] || '', bp: p[5] || '', bgt: p[6] || '', bg: p[7] || '', a1c: p[8] || '',
         ast: p[9] || '', alt: p[10] || '', ggtp: p[11] || '', ldl: p[12] || '', hdl: p[13] || '', tg: p[14] || '',
         egfr: p[15] || '', cr: p[16] || '', ualb: p[17] || '', up: p[18] || '',
-        s: Number(p[19] || 0), n: unescapeNewlines(p.slice(20).join('|').trim())
+        s: p[19] !== '' ? Number(p[19]) : null, n: unescapeNewlines(p.slice(20).join('|').trim())
       };
     }
 
     function parseDMRet(text) {
-      if (text.startsWith('DMRET|3|')) { const p = text.split('|'); return p.length < 6 ? null : { type: 'DMRET', d: expandShortDate(p[2]), s: Number(p[3]), h: (p[5] || '').trim(), n: unescapeNewlines(p.slice(6).join('|').trim()) }; }
-      if (text.startsWith('DMRET|2|')) { const p = text.split('|'); return p.length < 5 ? null : { type: 'DMRET', d: expandShortDate(p[2]), s: Number(p[3]), h: '', n: unescapeNewlines(p.slice(5).join('|').trim()) }; }
-      if (text.startsWith('DMRET|1|')) { const p = text.split('|'); return p.length < 5 ? null : { type: 'DMRET', d: p[2], s: Number(p[3]), h: '', n: unescapeNewlines(p.slice(5).join('|').trim()) }; }
+      if (text.startsWith('DMRET|3|')) { const p = text.split('|'); return p.length < 6 ? null : { type: 'DMRET', d: expandShortDate(p[2]), s: Number(p[3]), ic: p[4], i: INTERVAL_DECODE[p[4]] || p[4], h: (p[5] || '').trim(), n: unescapeNewlines(p.slice(6).join('|').trim()) }; }
+      if (text.startsWith('DMRET|2|')) { const p = text.split('|'); return p.length < 5 ? null : { type: 'DMRET', d: expandShortDate(p[2]), s: Number(p[3]), ic: p[4], i: INTERVAL_DECODE[p[4]] || p[4], h: '', n: unescapeNewlines(p.slice(5).join('|').trim()) }; }
+      if (text.startsWith('DMRET|1|')) { const p = text.split('|'); return p.length < 5 ? null : { type: 'DMRET', d: p[2], s: Number(p[3]), ic: p[4], i: INTERVAL_DECODE[p[4]] || p[4], h: '', n: unescapeNewlines(p.slice(5).join('|').trim()) }; }
       return null;
     }
 
@@ -672,7 +670,7 @@
       const obj = parseDMNoteV1(text) || parseDMRet(text);
       if (!obj) { alert('このアプリ用のQRコードではありません。'); return; }
       const records = loadRecords();
-      const idx = records.findIndex(r => r.d === obj.d && (r.h || '') === (obj.h || ''));
+      const idx = records.findIndex(r => r.type === obj.type && r.d === obj.d && (r.h || '') === (obj.h || ''));
       if (idx >= 0) records[idx] = obj; else records.push(obj);
       saveRecords(records);
       currentIndex = 0;
@@ -710,7 +708,7 @@
 
     function exportData() {
       const blob = new Blob([JSON.stringify(loadRecords(), null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `dm_note_backup_${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `dm_integrated_backup_${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url);
     }
 
     function importData(event) {
@@ -718,6 +716,21 @@
       const reader = new FileReader();
       reader.onload = e => { try { const data = JSON.parse(e.target.result); if (Array.isArray(data)) { saveRecords(data); currentIndex = 0; alert('データを復元しました。'); switchTab('home'); } } catch { alert('ファイルの読み込みに失敗しました。'); } };
       reader.readAsText(file);
+    }
+
+    function loadSample(mode) {
+      const dm1 = { type:'DMNOTE', d:'2026-10-15', h:'さくら内科', w:'68.5', bp:'136/82', bgt:'空腹時', bg:'148', a1c:'8.2', ast:'24', alt:'28', ggtp:'35', ldl:'118', hdl:'48', tg:'132', egfr:'66.0', cr:'0.88', ualb:'22', up:'-', s:1, n:'食事・運動療法継続。' };
+      const dm2 = { type:'DMNOTE', d:'2026-12-20', h:'さくら内科', w:'67.8', bp:'132/80', bgt:'空腹時', bg:'134', a1c:'7.6', ast:'22', alt:'25', ggtp:'31', ldl:'112', hdl:'50', tg:'120', egfr:'68.2', cr:'0.85', ualb:'18', up:'-', s:1, n:'HbA1c改善傾向。眼科受診確認。' };
+      const list = [dm1, dm2];
+      if (mode === 'overdue') {
+        list.push({ type:'DMRET', d:'2026-05-10', s:1, ic:'3m', i:'3ヶ月', h:'いづろ眼科', n:'右軽度白内障あり。3ヶ月後再診。' });
+      } else if (mode === 'ok') {
+        list.push({ type:'DMRET', d:'2026-12-10', s:1, ic:'3m', i:'3ヶ月', h:'いづろ眼科', n:'矯正視力良好。黄斑浮腫なし。' });
+      }
+      saveRecords(list);
+      currentIndex = 0;
+      switchTab('home');
+      showToast('サンプルデータを読み込みました');
     }
 
     window.addEventListener('resize', () => { if (document.getElementById('tab-home').classList.contains('active')) renderTrendChart(loadRecords()); });
