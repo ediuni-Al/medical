@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>糖尿病連携手帳(電子版) - 患者用</title>
+  <title>糖尿病連携手帳(電子版) - 患者用（デモ用）</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root { --primary: #0f766e; --bg: #f8fafc; --danger: #dc2626; --warn: #ea580c; --ok: #16a34a; }
@@ -70,12 +70,26 @@
     .note-box { text-align: left; background: #fffbeb; border: 1px solid #fde68a; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; white-space: pre-wrap; word-break: break-word; margin-top: 10px; }
 
     .trend-card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
-    .trend-title { font-size: 0.92rem; font-weight: bold; color: #0f172a; margin: 0 0 8px 0; }
+    .trend-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .trend-title { font-size: 0.92rem; font-weight: bold; color: #0f172a; margin: 0; }
+    .link-btn { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
     .trend-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: #475569; margin-bottom: 8px; }
     .trend-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
     #trendCanvas { width: 100%; height: 240px; display: block; border-radius: 8px; background: #f8fafc; }
     .trend-note { font-size: 0.72rem; color: #64748b; margin-top: 6px; }
+
+    /* 全期間グラフ画面（横スクロール＋拡大縮小） */
+    .zoom-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; background: #f1f5f9; padding: 8px 10px; border-radius: 10px; }
+    .zoom-group { display: flex; align-items: center; gap: 6px; }
+    .zoom-btn { background: white; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; font-weight: bold; cursor: pointer; }
+    .zoom-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .zoom-label { font-size: 0.8rem; font-weight: bold; color: #334155; min-width: 48px; text-align: center; }
+    .full-chart-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; touch-action: pan-x pan-y; }
+    #fullTrendCanvas { height: 320px; display: block; }
+    .series-toggle-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .series-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: white; font-size: 0.8rem; font-weight: bold; cursor: pointer; color: #334155; }
+    .series-chip.off { opacity: 0.45; }
 
     .filter-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .filter-btn { flex: 1; padding: 8px 10px; border: 1px solid #cbd5e1; background: white; border-radius: 8px; font-size: 0.85rem; font-weight: bold; color: #475569; cursor: pointer; }
@@ -103,7 +117,7 @@
     .demo-btn { flex: 1; min-width: 110px; padding: 8px 10px; font-size: 0.78rem; font-weight: bold; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; }
 
     nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
-    nav button { background: none; border: none; font-size: 0.82rem; font-weight: bold; color: #64748b; padding: 6px 10px; cursor: pointer; }
+    nav button { background: none; border: none; font-size: 0.78rem; font-weight: bold; color: #64748b; padding: 6px 6px; cursor: pointer; }
     nav button.active { color: var(--primary); }
 
     .camera-error { font-size: 0.85rem; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px; margin-bottom: 12px; display: none; }
@@ -146,7 +160,10 @@
       </div>
       <div id="latestView"></div>
       <div id="trendCard" class="trend-card" style="display:none;">
-        <div class="trend-title">体重 / HbA1c / eGFR 変遷グラフ</div>
+        <div class="trend-title-row">
+          <div class="trend-title">体重 / HbA1c / eGFR 変遷（直近10件）</div>
+          <button type="button" class="link-btn" onclick="switchTab('graph')">全期間グラフ →</button>
+        </div>
         <div class="trend-legend">
           <span><i class="legend-line" style="background:#2563eb;"></i>体重 (kg)</span>
           <span><i class="legend-line" style="background:#dc2626;"></i>HbA1c (%)</span>
@@ -156,6 +173,48 @@
         <div id="trendSummary" class="trend-note"></div>
       </div>
       <button class="btn btn-primary" onclick="switchTab('scan')">＋ 新しいQRコードを読み取る</button>
+    </div>
+
+    <!-- 全期間グラフ（別タブ） -->
+    <div id="tab-graph" class="tab-content">
+      <div class="trend-card">
+        <div class="trend-title-row">
+          <h2 class="trend-title" style="font-size:1.05rem;">全期間 採血・体重グラフ</h2>
+          <span id="fullGraphCount" style="font-size:0.78rem; color:#64748b; font-weight:bold;"></span>
+        </div>
+
+        <div class="series-toggle-row">
+          <button type="button" class="series-chip" data-series="w" onclick="toggleSeries('w')">
+            <i class="legend-line" style="background:#2563eb;"></i>体重 (kg)
+          </button>
+          <button type="button" class="series-chip" data-series="a1c" onclick="toggleSeries('a1c')">
+            <i class="legend-line" style="background:#dc2626;"></i>HbA1c (%)
+          </button>
+          <button type="button" class="series-chip" data-series="egfr" onclick="toggleSeries('egfr')">
+            <i class="legend-line" style="background:#0f766e;"></i>eGFR
+          </button>
+          <button type="button" class="series-chip" data-series="bg" onclick="toggleSeries('bg')">
+            <i class="legend-line" style="background:#d97706;"></i>血糖
+          </button>
+        </div>
+
+        <div class="zoom-toolbar">
+          <div class="zoom-group">
+            <button type="button" class="zoom-btn" onclick="changeZoom(-0.25)">－</button>
+            <span id="zoomLabel" class="zoom-label">100%</span>
+            <button type="button" class="zoom-btn" onclick="changeZoom(0.25)">＋</button>
+          </div>
+          <div class="zoom-group">
+            <button type="button" id="btnFitWidth" class="zoom-btn active" onclick="setFitMode(true)">幅合わせ</button>
+            <button type="button" class="zoom-btn" onclick="scrollFullChartToEnd()">最新へ</button>
+          </div>
+        </div>
+
+        <div id="fullChartScroll" class="full-chart-scroll">
+          <canvas id="fullTrendCanvas"></canvas>
+        </div>
+        <div id="fullTrendSummary" class="trend-note"></div>
+      </div>
     </div>
 
     <!-- QR読取 -->
@@ -200,7 +259,7 @@
       <div class="demo-row">
         <button type="button" class="demo-btn" onclick="loadSample('overdue')">予定超過（4ヶ月）</button>
         <button type="button" class="demo-btn" onclick="loadSample('noeye')">眼科未受診</button>
-        <button type="button" class="demo-btn" onclick="loadSample('ok')">フォロー良好（30回）</button>
+        <button type="button" class="demo-btn" onclick="loadSample('ok')">フォロー良好（約5年分）</button>
       </div>
     </div>
   </div>
@@ -237,8 +296,8 @@
           <p>「QR読取」からDM内科のQR（DMNOTE）と眼科のQR（DMRET）の両方を読み取ると、この手帳1つで統合管理できます。</p>
         </section>
         <section class="help-section">
-          <h3>② 眼科受診アラート（画面最上段）</h3>
-          <p>最新の眼科記録と今日の日付を自動で比較し、<strong>「眼科受診記録がありません」「眼科予定受診日を◯ヶ月過ぎています」</strong>などの警告を内科医に見やすい形で表示します。</p>
+          <h3>② 全期間グラフ（横スクロール・拡大縮小）</h3>
+          <p>「グラフ」タブでは全期間の採血・体重推移を確認できます。記録が多い場合は自動で横スクロールになり、＋/−ボタンやピンチ操作で拡大縮小できます。</p>
         </section>
         <section class="help-section">
           <h3>③ 基準値と赤文字表示</h3>
@@ -255,6 +314,7 @@
 
   <nav>
     <button id="nav-home" class="active" onclick="switchTab('home')">提示画面</button>
+    <button id="nav-graph" onclick="switchTab('graph')">グラフ</button>
     <button id="nav-scan" onclick="switchTab('scan')">QR読取</button>
     <button id="nav-history" onclick="switchTab('history')">記録一覧</button>
     <button id="nav-backup" onclick="switchTab('backup')">デモデータ</button>
@@ -271,6 +331,9 @@
     let html5QrCode = null;
     let currentIndex = 0;
     let historyFilter = 'all';
+    let zoomScale = 1.0;
+    let fitWidthMode = true;
+    const activeSeries = { w: true, a1c: true, egfr: true, bg: false };
 
     const REFERENCE_RANGES = {
       bp: { title: '血圧', range: '120 / 80 mmHg 未満（正常血圧）', desc: '診察室血圧では 140/90 mmHg 以上が高血圧の目安です。糖尿病がある場合の降圧目標は 130/80 mmHg 未満が一般的です。' },
@@ -352,11 +415,7 @@
       const el = document.getElementById('eyeAlertBanner');
       const eyeRecords = records.filter(r => r.type === 'DMRET').sort((a, b) => (b.d || '').localeCompare(a.d || ''));
       if (eyeRecords.length === 0) {
-        el.innerHTML = `
-          <div class="eye-alert danger">
-            <div class="eye-alert-title">🔴 眼科受診記録がありません</div>
-            <div class="eye-alert-sub">糖尿病網膜症のチェックが確認できていません。眼科受診をおすすめください。</div>
-          </div>`;
+        el.innerHTML = `<div class="eye-alert danger"><div class="eye-alert-title">🔴 眼科受診記録がありません</div><div class="eye-alert-sub">糖尿病網膜症のチェックが確認できていません。眼科受診をおすすめください。</div></div>`;
         return;
       }
       const latestEye = eyeRecords[0];
@@ -365,40 +424,22 @@
       const stageText = stageShort[latestEye.s] || '不明';
 
       if (!nextDt) {
-        el.innerHTML = `
-          <div class="eye-alert ok">
-            <div class="eye-alert-title">🟢 眼科受診歴あり（次回：随時）</div>
-            <div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 網膜症：${escapeHtml(stageText)}</div>
-          </div>`;
+        el.innerHTML = `<div class="eye-alert ok"><div class="eye-alert-title">🟢 眼科受診歴あり（次回：随時）</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 網膜症：${escapeHtml(stageText)}</div></div>`;
         return;
       }
-
       const nextStr = `${nextDt.getFullYear()}/${String(nextDt.getMonth() + 1).padStart(2, '0')}/${String(nextDt.getDate()).padStart(2, '0')}`;
       const diffDays = Math.floor((today - nextDt) / (1000 * 60 * 60 * 24));
-
       if (diffDays > 0) {
         const overMonths = monthsDiff(nextDt, today);
         const severe = overMonths >= 3 || ((latestEye.s === 2 || latestEye.s === 3) && overMonths >= 1);
         const cls = severe ? 'danger' : 'warn';
         const icon = severe ? '🔴' : '🟠';
         const overText = overMonths >= 1 ? `${overMonths}ヶ月` : `${diffDays}日`;
-        el.innerHTML = `
-          <div class="eye-alert ${cls}">
-            <div class="eye-alert-title">${icon} 眼科予定受診日を ${overText} 過ぎています</div>
-            <div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 予定：${nextStr}頃 ／ 網膜症：${escapeHtml(stageText)}</div>
-          </div>`;
+        el.innerHTML = `<div class="eye-alert ${cls}"><div class="eye-alert-title">${icon} 眼科予定受診日を ${overText} 過ぎています</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 予定：${nextStr}頃 ／ 網膜症：${escapeHtml(stageText)}</div></div>`;
       } else if (diffDays >= -30) {
-        el.innerHTML = `
-          <div class="eye-alert soon">
-            <div class="eye-alert-title">🟡 まもなく眼科受診予定時期です（${nextStr}頃）</div>
-            <div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)} ／ 網膜症：${escapeHtml(stageText)} ／ 次回予約をご確認ください。</div>
-          </div>`;
+        el.innerHTML = `<div class="eye-alert soon"><div class="eye-alert-title">🟡 まもなく眼科受診予定時期です（${nextStr}頃）</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)} ／ 網膜症：${escapeHtml(stageText)} ／ 次回予約をご確認ください。</div></div>`;
       } else {
-        el.innerHTML = `
-          <div class="eye-alert ok">
-            <div class="eye-alert-title">🟢 眼科フォロー中（次回：${nextStr}頃）</div>
-            <div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 網膜症：${escapeHtml(stageText)}</div>
-          </div>`;
+        el.innerHTML = `<div class="eye-alert ok"><div class="eye-alert-title">🟢 眼科フォロー中（次回：${nextStr}頃）</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 網膜症：${escapeHtml(stageText)}</div></div>`;
       }
     }
 
@@ -411,37 +452,33 @@
       return `<div class="data-cell ${extraClass}${clickableClass}"${onclickAttr}><div class="data-label"><span>${escapeHtml(label)}</span>${infoDot}</div><div class="data-value${alertClass}">${escapeHtml(value)}${unit ? `<span class="data-unit">${escapeHtml(unit)}</span>` : ''}</div></div>`;
     }
 
-    function renderTrendChart(records) {
-      const card = document.getElementById('trendCard');
-      const dmRecords = records.filter(r => r.type === 'DMNOTE' && r.d).sort((a, b) => a.d.localeCompare(b.d)).slice(-10);
-      const seriesDefs = [
-        { key: 'w', label: '体重', unit: 'kg', color: '#2563eb', axis: 'left' },
-        { key: 'egfr', label: 'eGFR', unit: '', color: '#0f766e', axis: 'left' },
-        { key: 'a1c', label: 'HbA1c', unit: '%', color: '#dc2626', axis: 'right' }
-      ];
-      const hasAny = seriesDefs.some(s => dmRecords.filter(r => !Number.isNaN(parseFloat(r[s.key]))).length >= 2);
-      if (!hasAny) { card.style.display = 'none'; return; }
-      card.style.display = 'block';
-
-      const canvas = document.getElementById('trendCanvas');
+    function drawMultiSeriesChart(canvas, dmRecords, defs, opts = {}) {
       const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(300, rect.width || 460), h = 240;
-      canvas.width = w * dpr; canvas.height = h * dpr;
+      const w = opts.width || 460;
+      const h = opts.height || 240;
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
 
-      const padL = 42, padR = 40, padT = 16, padB = 34;
-      const plotW = w - padL - padR, plotH = h - padT - padB;
-      const leftVals = dmRecords.flatMap(r => [parseFloat(r.w), parseFloat(r.egfr)]).filter(v => !Number.isNaN(v));
+      const padL = 44, padR = 46, padT = 18, padB = 38;
+      const plotW = Math.max(120, w - padL - padR);
+      const plotH = Math.max(80, h - padT - padB);
+
+      const leftDefs = defs.filter(d => d.axis === 'left');
+      const rightDefs = defs.filter(d => d.axis === 'right');
+
+      const leftVals = dmRecords.flatMap(r => leftDefs.map(d => parseFloat(r[d.key]))).filter(v => !Number.isNaN(v));
       const leftMin = leftVals.length ? Math.floor((Math.min(...leftVals) - 2) / 5) * 5 : 40;
       const leftMax = leftVals.length ? Math.ceil((Math.max(...leftVals) + 2) / 5) * 5 : 100;
       const leftSpan = (leftMax - leftMin) || 1;
 
-      const a1cVals = dmRecords.map(r => parseFloat(r.a1c)).filter(v => !Number.isNaN(v));
-      const rightMin = a1cVals.length ? Math.max(0, Math.floor((Math.min(...a1cVals) - 0.5) * 2) / 2) : 4;
-      const rightMax = a1cVals.length ? Math.ceil((Math.max(...a1cVals) + 0.5) * 2) / 2 : 10;
+      const rightVals = dmRecords.flatMap(r => rightDefs.map(d => parseFloat(r[d.key]))).filter(v => !Number.isNaN(v));
+      const rightMin = rightVals.length ? Math.max(0, Math.floor((Math.min(...rightVals) - 1) * 2) / 2) : 0;
+      const rightMax = rightVals.length ? Math.ceil((Math.max(...rightVals) + 1) * 2) / 2 : 12;
       const rightSpan = (rightMax - rightMin) || 1;
 
       ctx.font = '10px sans-serif';
@@ -457,25 +494,128 @@
 
       const n = dmRecords.length;
       const xAt = idx => n === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (n - 1);
+      const labelStep = opts.labelStep || (n <= 6 ? 1 : Math.ceil(n / 6));
+
       ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
-      dmRecords.forEach((r, idx) => { if (n <= 6 || idx % 2 === 0 || idx === n - 1) ctx.fillText(r.d.slice(5), xAt(idx), h - 10); });
+      dmRecords.forEach((r, idx) => {
+        if (idx % labelStep === 0 || idx === n - 1) {
+          ctx.fillText(opts.showYear ? r.d.slice(2) : r.d.slice(5), xAt(idx), h - 11);
+        }
+      });
 
       const summaries = [];
-      seriesDefs.forEach(def => {
-        const pts = dmRecords.map((r, idx) => ({ idx, val: parseFloat(r[def.key]) })).filter(p => !Number.isNaN(p.val));
+      defs.forEach(def => {
+        const pts = dmRecords.map((r, idx) => ({ idx, val: parseFloat(r[def.key]), date: r.d })).filter(p => !Number.isNaN(p.val));
         if (pts.length === 0) return;
         const yOf = val => def.axis === 'right'
           ? padT + plotH - ((val - rightMin) / rightSpan) * plotH
           : padT + plotH - ((val - leftMin) / leftSpan) * plotH;
+
         ctx.strokeStyle = def.color; ctx.lineWidth = 2.2;
         ctx.beginPath();
         pts.forEach((p, i) => { const x = xAt(p.idx), y = yOf(p.val); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
+
         ctx.fillStyle = def.color;
-        pts.forEach(p => { ctx.beginPath(); ctx.arc(xAt(p.idx), yOf(p.val), 3.2, 0, Math.PI * 2); ctx.fill(); });
+        pts.forEach(p => {
+          ctx.beginPath(); ctx.arc(xAt(p.idx), yOf(p.val), 3.4, 0, Math.PI * 2); ctx.fill();
+          if (opts.showValues) {
+            ctx.font = '9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(p.val), xAt(p.idx), yOf(p.val) - 7);
+          }
+        });
         summaries.push(`${def.label}: 最新 ${pts[pts.length - 1].val}${def.unit}`);
       });
-      document.getElementById('trendSummary').textContent = `左軸: 体重/eGFR (${leftMin}〜${leftMax}) ／ 右軸: HbA1c (${rightMin.toFixed(1)}〜${rightMax.toFixed(1)}%) ／ ` + summaries.join('・');
+
+      return { leftMin, leftMax, rightMin, rightMax, summaries };
+    }
+
+    function renderTrendChart(records) {
+      const card = document.getElementById('trendCard');
+      const dmRecords = records.filter(r => r.type === 'DMNOTE' && r.d).sort((a, b) => a.d.localeCompare(b.d)).slice(-10);
+      const defs = [
+        { key: 'w', label: '体重', unit: 'kg', color: '#2563eb', axis: 'left' },
+        { key: 'egfr', label: 'eGFR', unit: '', color: '#0f766e', axis: 'left' },
+        { key: 'a1c', label: 'HbA1c', unit: '%', color: '#dc2626', axis: 'right' }
+      ];
+      const hasAny = defs.some(s => dmRecords.filter(r => !Number.isNaN(parseFloat(r[s.key]))).length >= 2);
+      if (!hasAny) { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+
+      const canvas = document.getElementById('trendCanvas');
+      const width = Math.max(300, canvas.parentElement.clientWidth - 32);
+      const info = drawMultiSeriesChart(canvas, dmRecords, defs, { width, height: 240 });
+      document.getElementById('trendSummary').textContent =
+        `左軸: 体重/eGFR (${info.leftMin}〜${info.leftMax}) ／ 右軸: HbA1c (${info.rightMin.toFixed(1)}〜${info.rightMax.toFixed(1)}%) ／ ` + info.summaries.join('・');
+    }
+
+    function renderFullTrendChart(records) {
+      const dmRecords = records.filter(r => r.type === 'DMNOTE' && r.d).sort((a, b) => a.d.localeCompare(b.d));
+      const countEl = document.getElementById('fullGraphCount');
+      const summaryEl = document.getElementById('fullTrendSummary');
+      const scrollBox = document.getElementById('fullChartScroll');
+      const canvas = document.getElementById('fullTrendCanvas');
+
+      countEl.textContent = `全 ${dmRecords.length} 件`;
+      document.querySelectorAll('.series-chip').forEach(btn => {
+        btn.classList.toggle('off', !activeSeries[btn.dataset.series]);
+      });
+      document.getElementById('zoomLabel').textContent = `${Math.round(zoomScale * 100)}%`;
+      document.getElementById('btnFitWidth').classList.toggle('active', fitWidthMode);
+
+      const defs = [
+        activeSeries.w ? { key: 'w', label: '体重', unit: 'kg', color: '#2563eb', axis: 'left' } : null,
+        activeSeries.egfr ? { key: 'egfr', label: 'eGFR', unit: '', color: '#0f766e', axis: 'left' } : null,
+        activeSeries.bg ? { key: 'bg', label: '血糖', unit: 'mg/dL', color: '#d97706', axis: 'right' } : null,
+        activeSeries.a1c ? { key: 'a1c', label: 'HbA1c', unit: '%', color: '#dc2626', axis: 'right' } : null,
+      ].filter(Boolean);
+
+      if (dmRecords.length === 0 || defs.length === 0) {
+        drawMultiSeriesChart(canvas, [], defs, { width: Math.max(300, scrollBox.clientWidth || 360), height: 320 });
+        summaryEl.textContent = '表示対象の内科採血データがありません。';
+        return;
+      }
+
+      const containerW = Math.max(300, scrollBox.clientWidth || 360);
+      const baseSpacing = 54;
+      const calcW = fitWidthMode
+        ? Math.max(containerW, dmRecords.length * 28 * zoomScale)
+        : Math.max(containerW, (dmRecords.length - 1) * baseSpacing * zoomScale + 120);
+
+      const labelStep = calcW / Math.max(1, dmRecords.length) < 42 ? Math.ceil((42 * dmRecords.length) / calcW) : 1;
+      const info = drawMultiSeriesChart(canvas, dmRecords, defs, {
+        width: calcW,
+        height: 320,
+        labelStep,
+        showYear: true,
+        showValues: zoomScale >= 1.5
+      });
+
+      const spanText = `${dmRecords[0].d} 〜 ${dmRecords[dmRecords.length - 1].d}`;
+      summaryEl.textContent = `期間: ${spanText} ／ 左軸 (${info.leftMin}〜${info.leftMax}) ／ 右軸 (${info.rightMin.toFixed(1)}〜${info.rightMax.toFixed(1)}) ／ ` + info.summaries.join('・');
+    }
+
+    function toggleSeries(key) {
+      activeSeries[key] = !activeSeries[key];
+      renderFullTrendChart(loadRecords());
+    }
+
+    function changeZoom(delta) {
+      fitWidthMode = false;
+      zoomScale = Math.min(2.5, Math.max(0.75, Number((zoomScale + delta).toFixed(2))));
+      renderFullTrendChart(loadRecords());
+    }
+
+    function setFitMode(enabled) {
+      fitWidthMode = enabled;
+      if (enabled) zoomScale = 1.0;
+      renderFullTrendChart(loadRecords());
+    }
+
+    function scrollFullChartToEnd() {
+      const box = document.getElementById('fullChartScroll');
+      box.scrollLeft = box.scrollWidth;
     }
 
     function bindSwipe(el) {
@@ -629,7 +769,7 @@
       if (!confirm('この記録を削除しますか？')) return;
       const records = loadRecords(); records.splice(index, 1); saveRecords(records);
       if (currentIndex >= records.length) currentIndex = 0;
-      renderHome(); renderHistory();
+      renderHome(); renderHistory(); renderFullTrendChart(records);
     }
 
     function expandShortDate(sd) {
@@ -701,6 +841,7 @@
       document.getElementById('nav-' + tabName).classList.add('active');
       if (tabName === 'scan') startScanner(); else stopScanner();
       if (tabName === 'home') renderHome();
+      if (tabName === 'graph') { renderFullTrendChart(loadRecords()); requestAnimationFrame(scrollFullChartToEnd); }
       if (tabName === 'history') renderHistory();
     }
 
@@ -716,40 +857,43 @@
       reader.readAsText(file);
     }
 
-    // 30回受診分の経過良好例（DM内科 22回 + 眼科 8回 = 計30件）
-    function buildGoodCourse30Records() {
+    // 約5年分の経過良好例（2022年1月〜2026年12月：DM内科 30回 + 眼科 10回 = 計40件）
+    function buildGoodCourse5YearsRecords() {
       const dmDates = [
-        '2022-07-12', '2022-09-13', '2022-11-15', '2023-01-17', '2023-03-14', '2023-05-16',
-        '2023-07-18', '2023-09-19', '2023-11-21', '2024-01-16', '2024-03-19', '2024-05-21',
-        '2024-07-16', '2024-09-17', '2024-11-19', '2025-01-21', '2025-03-18', '2025-05-20',
-        '2025-07-15', '2025-09-16', '2025-11-18', '2026-01-20'
+        '2022-01-18', '2022-03-15', '2022-05-17', '2022-07-12', '2022-09-13', '2022-11-15',
+        '2023-01-17', '2023-03-14', '2023-05-16', '2023-07-18', '2023-09-19', '2023-11-21',
+        '2024-01-16', '2024-03-19', '2024-05-21', '2024-07-16', '2024-09-17', '2024-11-19',
+        '2025-01-21', '2025-03-18', '2025-05-20', '2025-07-15', '2025-09-16', '2025-11-18',
+        '2026-01-20', '2026-03-17', '2026-05-19', '2026-07-21', '2026-09-15', '2026-12-15'
       ];
       const dmNotes = [
-        '経過良好。食事・歩行習慣が定着。', 'HbA1c安定。低血糖なし。', '血圧・体重ともに良好。',
+        '経過観察開始。食事・運動習慣の確認。', '春先の体調良好。体重安定。', '内服継続。低血糖なし。',
+        '夏場の水分補給を意識。', 'HbA1c安定推移。', '秋の検査値問題なし。',
         '年末年始も大きな乱れなし。', '春先の運動量維持。腎機能安定。', '尿アルブミン陰性域を維持。',
-        '夏場の水分補給を継続。', '脂質バランス良好。', '服薬アドヒアランス良好。',
+        '夏場の体調良好。', '脂質バランス良好。', '服薬アドヒアランス良好。',
         '冬場も体重増加なし。', '血糖コントロール安定。', '網膜症なしを確認済み。',
         '現状の処方・生活療法を継続。', '食欲・体調とも良好。', '秋口の検査値安定。',
         'HbA1c 6%台前半で良好。', '血圧120台で安定推移。', '体重減少傾向が定着。',
         'eGFR保たれ問題なし。', '食事記録の振り返り実施。', '良好なコントロールを維持。',
-        '直近も安定推移。次回眼科受診も予定通り。'
+        '年始の検査値も安定。', '生活リズム良好。', '腎機能・脂質とも良好。',
+        '夏場の水分・塩分管理継続。', '引き続き6%台前半をキープ。', '5年間安定経過。次回も現状維持。'
       ];
 
       const dmList = dmDates.map((d, i) => {
-        const w = (69.5 - i * 0.14).toFixed(1);
-        const sys = 128 - Math.floor(i / 4);
-        const dia = 82 - Math.floor(i / 6);
-        const bg = String(122 - Math.floor(i * 0.75));
-        const a1c = (6.8 - i * 0.025).toFixed(1);
-        const ast = String(24 - Math.floor(i / 6));
-        const alt = String(28 - Math.floor(i / 5));
-        const ggtp = String(36 - Math.floor(i / 3));
-        const ldl = String(118 - Math.floor(i * 0.9));
-        const hdl = String(50 + Math.floor(i / 4));
-        const tg = String(128 - Math.floor(i * 1.1));
-        const egfr = (69.5 + i * 0.35).toFixed(1);
-        const cr = (0.86 - (i >= 12 ? 0.02 : 0)).toFixed(2);
-        const ualb = String(Math.max(11, 24 - Math.floor(i * 0.5)));
+        const w = (70.2 - i * 0.12).toFixed(1);
+        const sys = 130 - Math.floor(i / 6);
+        const dia = 83 - Math.floor(i / 8);
+        const bg = String(126 - Math.floor(i * 0.65));
+        const a1c = (6.9 - i * 0.022).toFixed(1);
+        const ast = String(25 - Math.floor(i / 8));
+        const alt = String(29 - Math.floor(i / 7));
+        const ggtp = String(38 - Math.floor(i / 4));
+        const ldl = String(120 - Math.floor(i * 0.75));
+        const hdl = String(49 + Math.floor(i / 5));
+        const tg = String(134 - Math.floor(i * 1.0));
+        const egfr = (68.5 + i * 0.25).toFixed(1);
+        const cr = (0.87 - (i >= 15 ? 0.02 : 0)).toFixed(2);
+        const ualb = String(Math.max(10, 26 - Math.floor(i * 0.45)));
         return {
           type: 'DMNOTE', d, h: 'さくら内科',
           w, bp: `${sys}/${dia}`, bgt: '空腹時', bg, a1c,
@@ -759,13 +903,15 @@
       });
 
       const eyeList = [
-        { type:'DMRET', d:'2022-08-04', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'両眼とも網膜症所見なし。6ヶ月後再診。' },
-        { type:'DMRET', d:'2023-02-09', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'眼底良好、黄斑浮腫なし。6ヶ月後再診。' },
-        { type:'DMRET', d:'2023-08-10', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'経過良好。眼圧正常。' },
-        { type:'DMRET', d:'2024-02-08', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'出血・滲出物なし。6ヶ月後再診。' },
-        { type:'DMRET', d:'2024-08-08', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'良好な状態を維持。' },
-        { type:'DMRET', d:'2025-02-13', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'網膜症なし。中間透光体クリア。' },
-        { type:'DMRET', d:'2025-08-14', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'安定経過。6ヶ月後再診。' },
+        { type:'DMRET', d:'2022-02-03', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'両眼とも網膜症所見なし。6ヶ月後再診。' },
+        { type:'DMRET', d:'2022-08-04', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'眼底良好、黄斑浮腫なし。6ヶ月後再診。' },
+        { type:'DMRET', d:'2023-02-09', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'経過良好。眼圧正常。' },
+        { type:'DMRET', d:'2023-08-10', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'出血・滲出物なし。6ヶ月後再診。' },
+        { type:'DMRET', d:'2024-02-08', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'良好な状態を維持。' },
+        { type:'DMRET', d:'2024-08-08', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'網膜症なし。中間透光体クリア。' },
+        { type:'DMRET', d:'2025-02-13', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'安定経過。6ヶ月後再診。' },
+        { type:'DMRET', d:'2025-08-14', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'眼底所見変化なし。6ヶ月後再診。' },
+        { type:'DMRET', d:'2026-02-12', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'両眼とも問題なし。6ヶ月後再診。' },
         { type:'DMRET', d:'2026-11-12', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'矯正視力良好・網膜症なし。次回も経過観察。' }
       ];
 
@@ -775,15 +921,15 @@
     function seedInitialGoodRecords() {
       const existing = loadRecords();
       if (existing.length > 0) return;
-      saveRecords(buildGoodCourse30Records());
+      saveRecords(buildGoodCourse5YearsRecords());
     }
 
     function loadSample(mode) {
       if (mode === 'ok') {
-        saveRecords(buildGoodCourse30Records());
+        saveRecords(buildGoodCourse5YearsRecords());
         currentIndex = 0;
         switchTab('home');
-        showToast('30回受診分の経過良好例を読み込みました');
+        showToast('約5年分（内科30回・眼科10回）の経過良好例を読み込みました');
         return;
       }
 
@@ -822,7 +968,40 @@
       showToast('サンプルデータを読み込みました');
     }
 
-    window.addEventListener('resize', () => { if (document.getElementById('tab-home').classList.contains('active')) renderTrendChart(loadRecords()); });
+    // ピンチズーム（全期間グラフ）
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    const scrollBox = document.getElementById('fullChartScroll');
+    scrollBox.addEventListener('touchstart', e => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy);
+        pinchStartZoom = zoomScale;
+        fitWidthMode = false;
+      }
+    }, { passive: true });
+    scrollBox.addEventListener('touchmove', e => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        zoomScale = Math.min(2.5, Math.max(0.75, Number((pinchStartZoom * (dist / pinchStartDist)).toFixed(2))));
+        renderFullTrendChart(loadRecords());
+      }
+    }, { passive: true });
+    scrollBox.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        changeZoom(e.deltaY < 0 ? 0.15 : -0.15);
+      }
+    }, { passive: false });
+
+    window.addEventListener('resize', () => {
+      const records = loadRecords();
+      if (document.getElementById('tab-home').classList.contains('active')) renderTrendChart(records);
+      if (document.getElementById('tab-graph').classList.contains('active')) renderFullTrendChart(records);
+    });
     seedInitialGoodRecords();
     renderHome();
   </script>
