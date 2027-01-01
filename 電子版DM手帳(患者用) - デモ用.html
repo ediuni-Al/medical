@@ -116,9 +116,16 @@
     .demo-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .demo-btn { flex: 1; min-width: 110px; padding: 8px 10px; font-size: 0.78rem; font-weight: bold; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; }
 
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
-    nav button { background: none; border: none; font-size: 0.78rem; font-weight: bold; color: #64748b; padding: 6px 6px; cursor: pointer; }
-    nav button.active { color: var(--primary); }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; display: flex; align-items: stretch; gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 100; box-shadow: 0 -2px 10px rgba(0,0,0,0.06); }
+    nav button { flex: 1; background: none; border: none; border-radius: 10px; font-size: 0.72rem; font-weight: bold; color: #64748b; padding: 6px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.15; transition: all 0.15s ease; }
+    nav button .nav-ico { font-size: 1.15rem; line-height: 1; }
+    nav button.active { color: var(--primary); background: #f0fdfa; }
+    nav button.nav-main { flex: 1.25; font-size: 0.8rem; border: 1.5px solid #cbd5e1; color: #0f172a; background: #f8fafc; padding: 7px 6px; }
+    nav button.nav-main .nav-ico { font-size: 1.25rem; }
+    nav button.nav-main.home-btn { border-color: #99f6e4; background: #f0fdfa; color: #0f766e; }
+    nav button.nav-main.home-btn.active { background: #0f766e; border-color: #0f766e; color: white; box-shadow: 0 2px 6px rgba(15,118,110,0.28); }
+    nav button.nav-main.scan-btn { border-color: #bae6fd; background: #f0f9ff; color: #0369a1; }
+    nav button.nav-main.scan-btn.active { background: #0284c7; border-color: #0284c7; color: white; box-shadow: 0 2px 6px rgba(2,132,199,0.28); }
 
     .camera-error { font-size: 0.85rem; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px; margin-bottom: 12px; display: none; }
     .debug-box { font-size: 0.75rem; color: #94a3b8; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-top: 8px; word-break: break-all; }
@@ -145,7 +152,7 @@
 <body>
   <div id="success-toast" class="success-toast"></div>
   <header>
-    糖尿病連携手帳(電子版) for Demo
+    糖尿病連携手帳(電子版)
     <button type="button" class="help-btn" onclick="openHelp()">HELP</button>
   </header>
 
@@ -313,11 +320,26 @@
   </div>
 
   <nav>
-    <button id="nav-home" class="active" onclick="switchTab('home')">提示画面</button>
-    <button id="nav-graph" onclick="switchTab('graph')">グラフ</button>
-    <button id="nav-scan" onclick="switchTab('scan')">QR読取</button>
-    <button id="nav-history" onclick="switchTab('history')">記録一覧</button>
-    <button id="nav-backup" onclick="switchTab('backup')">デモデータ</button>
+    <button id="nav-home" class="nav-main home-btn active" onclick="switchTab('home')">
+      <span class="nav-ico">🩺</span>
+      <span>提示画面</span>
+    </button>
+    <button id="nav-scan" class="nav-main scan-btn" onclick="switchTab('scan')">
+      <span class="nav-ico">📷</span>
+      <span>QR読取</span>
+    </button>
+    <button id="nav-graph" onclick="switchTab('graph')">
+      <span class="nav-ico">📈</span>
+      <span>グラフ</span>
+    </button>
+    <button id="nav-history" onclick="switchTab('history')">
+      <span class="nav-ico">📋</span>
+      <span>記録一覧</span>
+    </button>
+    <button id="nav-backup" onclick="switchTab('backup')">
+      <span class="nav-ico">💾</span>
+      <span>デモデータ</span>
+    </button>
   </nav>
 
   <script>
