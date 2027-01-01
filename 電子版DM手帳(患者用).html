@@ -436,7 +436,7 @@
       const stageText = stageShort[latestEye.s] || '不明';
 
       if (!nextDt) {
-        el.innerHTML = `<div class="eye-alert ok"><div class="eye-alert-title">🟢 眼科受診歴あり（次回：随時）</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 網膜症：${escapeHtml(stageText)}</div></div>`;
+        el.innerHTML = `<div class="eye-alert ok"><div class="eye-alert-title">🟢 眼科受診歴あり（次回：随時）</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} <br>網膜症：${escapeHtml(stageText)}</div></div>`;
         return;
       }
       const nextStr = `${nextDt.getFullYear()}/${String(nextDt.getMonth() + 1).padStart(2, '0')}/${String(nextDt.getDate()).padStart(2, '0')}`;
@@ -447,11 +447,11 @@
         const cls = severe ? 'danger' : 'warn';
         const icon = severe ? '🔴' : '🟠';
         const overText = overMonths >= 1 ? `${overMonths}ヶ月` : `${diffDays}日`;
-        el.innerHTML = `<div class="eye-alert ${cls}"><div class="eye-alert-title">${icon} 眼科予定受診日を ${overText} 過ぎています</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 予定：${nextStr}頃 ／ 網膜症：${escapeHtml(stageText)}</div></div>`;
+        el.innerHTML = `<div class="eye-alert ${cls}"><div class="eye-alert-title">${icon} 眼科予定受診日を ${overText} 過ぎています</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 予定：${nextStr}頃 <br>網膜症：${escapeHtml(stageText)}</div></div>`;
       } else if (diffDays >= -30) {
-        el.innerHTML = `<div class="eye-alert soon"><div class="eye-alert-title">🟡 まもなく眼科受診予定時期です（${nextStr}頃）</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)} ／ 網膜症：${escapeHtml(stageText)} ／ 次回予約をご確認ください。</div></div>`;
+        el.innerHTML = `<div class="eye-alert soon"><div class="eye-alert-title">🟡 まもなく眼科受診予定時期です（${nextStr}頃）</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)} <br>網膜症：${escapeHtml(stageText)} ／ 次回予約をご確認ください。</div></div>`;
       } else {
-        el.innerHTML = `<div class="eye-alert ok"><div class="eye-alert-title">🟢 眼科フォロー中（次回：${nextStr}頃）</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} ／ 網膜症：${escapeHtml(stageText)}</div></div>`;
+        el.innerHTML = `<div class="eye-alert ok"><div class="eye-alert-title">🟢 眼科フォロー中（次回：${nextStr}頃）</div><div class="eye-alert-sub">最終眼科受診：${escapeHtml(latestEye.d)}${latestEye.h ? '（' + escapeHtml(latestEye.h) + '）' : ''} <br>網膜症：${escapeHtml(stageText)}</div></div>`;
       }
     }
 
