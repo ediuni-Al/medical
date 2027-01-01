@@ -196,11 +196,11 @@
         <input type="file" accept=".json" style="display:none;" onchange="importData(event)">
       </label>
       <hr style="margin:20px 0; border:none; border-top:1px solid #cbd5e1;">
-      <div style="font-size:0.85rem; font-weight:bold; color:#475569; margin-bottom:6px;">動作確認用サンプル読込（各15受診日）</div>
+      <div style="font-size:0.85rem; font-weight:bold; color:#475569; margin-bottom:6px;">動作確認用サンプル読込</div>
       <div class="demo-row">
         <button type="button" class="demo-btn" onclick="loadSample('overdue')">予定超過（4ヶ月）</button>
         <button type="button" class="demo-btn" onclick="loadSample('noeye')">眼科未受診</button>
-        <button type="button" class="demo-btn" onclick="loadSample('ok')">フォロー良好</button>
+        <button type="button" class="demo-btn" onclick="loadSample('ok')">フォロー良好（30回）</button>
       </div>
     </div>
   </div>
@@ -348,7 +348,6 @@
       return toDate.getDate() < fromDate.getDate() ? Math.max(0, total - 1) : Math.max(0, total);
     }
 
-    // 眼科受診状況のアラートバナー描画（内科医に一目で伝える）
     function renderEyeAlertBanner(records) {
       const el = document.getElementById('eyeAlertBanner');
       const eyeRecords = records.filter(r => r.type === 'DMRET').sort((a, b) => (b.d || '').localeCompare(a.d || ''));
@@ -363,7 +362,6 @@
       const latestEye = eyeRecords[0];
       const nextDt = calcNextVisitDateObj(latestEye.d, latestEye.ic || latestEye.i);
       const today = new Date(); today.setHours(0, 0, 0, 0);
-      const lastDt = parseLocalDate(latestEye.d);
       const stageText = stageShort[latestEye.s] || '不明';
 
       if (!nextDt) {
@@ -718,7 +716,77 @@
       reader.readAsText(file);
     }
 
+    // 30回受診分の経過良好例（DM内科 22回 + 眼科 8回 = 計30件）
+    function buildGoodCourse30Records() {
+      const dmDates = [
+        '2022-07-12', '2022-09-13', '2022-11-15', '2023-01-17', '2023-03-14', '2023-05-16',
+        '2023-07-18', '2023-09-19', '2023-11-21', '2024-01-16', '2024-03-19', '2024-05-21',
+        '2024-07-16', '2024-09-17', '2024-11-19', '2025-01-21', '2025-03-18', '2025-05-20',
+        '2025-07-15', '2025-09-16', '2025-11-18', '2026-01-20'
+      ];
+      const dmNotes = [
+        '経過良好。食事・歩行習慣が定着。', 'HbA1c安定。低血糖なし。', '血圧・体重ともに良好。',
+        '年末年始も大きな乱れなし。', '春先の運動量維持。腎機能安定。', '尿アルブミン陰性域を維持。',
+        '夏場の水分補給を継続。', '脂質バランス良好。', '服薬アドヒアランス良好。',
+        '冬場も体重増加なし。', '血糖コントロール安定。', '網膜症なしを確認済み。',
+        '現状の処方・生活療法を継続。', '食欲・体調とも良好。', '秋口の検査値安定。',
+        'HbA1c 6%台前半で良好。', '血圧120台で安定推移。', '体重減少傾向が定着。',
+        'eGFR保たれ問題なし。', '食事記録の振り返り実施。', '良好なコントロールを維持。',
+        '直近も安定推移。次回眼科受診も予定通り。'
+      ];
+
+      const dmList = dmDates.map((d, i) => {
+        const w = (69.5 - i * 0.14).toFixed(1);
+        const sys = 128 - Math.floor(i / 4);
+        const dia = 82 - Math.floor(i / 6);
+        const bg = String(122 - Math.floor(i * 0.75));
+        const a1c = (6.8 - i * 0.025).toFixed(1);
+        const ast = String(24 - Math.floor(i / 6));
+        const alt = String(28 - Math.floor(i / 5));
+        const ggtp = String(36 - Math.floor(i / 3));
+        const ldl = String(118 - Math.floor(i * 0.9));
+        const hdl = String(50 + Math.floor(i / 4));
+        const tg = String(128 - Math.floor(i * 1.1));
+        const egfr = (69.5 + i * 0.35).toFixed(1);
+        const cr = (0.86 - (i >= 12 ? 0.02 : 0)).toFixed(2);
+        const ualb = String(Math.max(11, 24 - Math.floor(i * 0.5)));
+        return {
+          type: 'DMNOTE', d, h: 'さくら内科',
+          w, bp: `${sys}/${dia}`, bgt: '空腹時', bg, a1c,
+          ast, alt, ggtp, ldl, hdl, tg, egfr, cr, ualb, up: '-',
+          s: 0, n: dmNotes[i]
+        };
+      });
+
+      const eyeList = [
+        { type:'DMRET', d:'2022-08-04', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'両眼とも網膜症所見なし。6ヶ月後再診。' },
+        { type:'DMRET', d:'2023-02-09', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'眼底良好、黄斑浮腫なし。6ヶ月後再診。' },
+        { type:'DMRET', d:'2023-08-10', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'経過良好。眼圧正常。' },
+        { type:'DMRET', d:'2024-02-08', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'出血・滲出物なし。6ヶ月後再診。' },
+        { type:'DMRET', d:'2024-08-08', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'良好な状態を維持。' },
+        { type:'DMRET', d:'2025-02-13', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'網膜症なし。中間透光体クリア。' },
+        { type:'DMRET', d:'2025-08-14', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'安定経過。6ヶ月後再診。' },
+        { type:'DMRET', d:'2026-11-12', s:0, ic:'6m', i:'6ヶ月', h:'いづろ眼科', n:'矯正視力良好・網膜症なし。次回も経過観察。' }
+      ];
+
+      return dmList.concat(eyeList);
+    }
+
+    function seedInitialGoodRecords() {
+      const existing = loadRecords();
+      if (existing.length > 0) return;
+      saveRecords(buildGoodCourse30Records());
+    }
+
     function loadSample(mode) {
+      if (mode === 'ok') {
+        saveRecords(buildGoodCourse30Records());
+        currentIndex = 0;
+        switchTab('home');
+        showToast('30回受診分の経過良好例を読み込みました');
+        return;
+      }
+
       const dmBase = [
         { type:'DMNOTE', d:'2024-11-12', h:'さくら内科', w:'72.4', bp:'144/88', bgt:'空腹時', bg:'176', a1c:'8.9', ast:'31', alt:'40', ggtp:'52', ldl:'138', hdl:'42', tg:'185', egfr:'62.5', cr:'0.94', ualb:'48', up:'±', s:0, n:'初診時データ。食事指導・運動療法を開始。' },
         { type:'DMNOTE', d:'2025-01-14', h:'さくら内科', w:'71.8', bp:'142/86', bgt:'空腹時', bg:'168', a1c:'8.6', ast:'29', alt:'37', ggtp:'48', ldl:'132', hdl:'43', tg:'170', egfr:'63.1', cr:'0.93', ualb:'42', up:'±', s:0, n:'間食を減らし体重わずかに減少。' },
@@ -739,23 +807,13 @@
 
       let list = [];
       if (mode === 'overdue') {
-        // 内科12回＋眼科3回＝15受診日（最終眼科受診：2026-05-10・3ヶ月後再診→予定超過）
         list = dmBase.slice(3).concat([
           { type:'DMRET', d:'2025-11-08', s:0, ic:'3m', i:'3ヶ月', h:'いづろ眼科', n:'両眼とも網膜症所見なし。3ヶ月後再診。' },
           { type:'DMRET', d:'2026-02-07', s:1, ic:'3m', i:'3ヶ月', h:'いづろ眼科', n:'ごく軽度の点状出血あり。3ヶ月後経過観察。' },
           { type:'DMRET', d:'2026-05-10', s:1, ic:'3m', i:'3ヶ月', h:'いづろ眼科', n:'右軽度白内障あり。3ヶ月後再診。' }
         ]);
       } else if (mode === 'noeye') {
-        // 内科15回（眼科記録なし）＝15受診日
         list = dmBase.slice();
-      } else if (mode === 'ok') {
-        // 内科11回＋眼科4回＝15受診日（最終眼科受診：2026-12-10・3ヶ月後再診→フォロー良好）
-        list = dmBase.slice(4).concat([
-          { type:'DMRET', d:'2026-03-05', s:1, ic:'3m', i:'3ヶ月', h:'いづろ眼科', n:'単純型変化は軽度で安定。3ヶ月後再診。' },
-          { type:'DMRET', d:'2026-06-11', s:1, ic:'3m', i:'3ヶ月', h:'いづろ眼科', n:'黄斑浮腫なし。眼圧正常。' },
-          { type:'DMRET', d:'2026-09-10', s:1, ic:'3m', i:'3ヶ月', h:'いづろ眼科', n:'出血増加なし。3ヶ月後再診。' },
-          { type:'DMRET', d:'2026-12-10', s:1, ic:'3m', i:'3ヶ月', h:'いづろ眼科', n:'矯正視力良好。黄斑浮腫なし。' }
-        ]);
       }
 
       saveRecords(list);
@@ -765,6 +823,7 @@
     }
 
     window.addEventListener('resize', () => { if (document.getElementById('tab-home').classList.contains('active')) renderTrendChart(loadRecords()); });
+    seedInitialGoodRecords();
     renderHome();
   </script>
 </body>
